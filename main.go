@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.7"
+const version = "0.7.8"
 
 // defaultUploadURL is the form where sellers upload the finished zip. The page links to
 // it. Override when building: go build -ldflags "-X main.defaultUploadURL=https://...".
@@ -38,6 +38,9 @@ type options struct {
 	githubRepo       string
 	githubToken      string
 	multi            bool
+	agentPrompt      bool              // agent mode: GitHub counts required, leave a brief for the coding agent
+	agentAnswer      string            // the agent's description for this folder
+	agentAnswers     map[string]string // the agent's descriptions by repository name (many repositories)
 }
 
 func usage() {
@@ -49,7 +52,13 @@ the only network calls go to the AI provider you choose.
 Usage:
   codebase-report                 open the point-and-click page in your browser
   codebase-report scan <path> [flags]
+  codebase-report repos <folder>  list the repositories found (names only)
+  codebase-report about           make about.txt for the four required details
+  codebase-report finish --out DIR  add a coding agent's descriptions and rebuild (see AGENTS.md)
   codebase-report version
+
+Coding-agent flow: scan <path> --agent --about about.txt [--only a,b] makes the report,
+requires GitHub counts and writes ai-prompt.txt; finish then adds ai-answer.txt.
 
 Flags:
   --out DIR            where to write report.md and report.json (default ./codebase-report-out)
@@ -95,6 +104,15 @@ func main() {
 	case "ui":
 		runtimeUI()
 		return
+	case "repos":
+		cmdRepos(os.Args[2:])
+		return
+	case "about":
+		cmdAbout(os.Args[2:])
+		return
+	case "finish":
+		runFinish(os.Args[2:])
+		return
 	case "version", "--version", "-v":
 		fmt.Println("codebase-report", version)
 		return
@@ -135,6 +153,11 @@ func main() {
 	fs.StringVar(&o.inputs.Industry, "industry", "", "")
 	fs.StringVar(&o.inputs.Region, "region", "", "")
 	fs.StringVar(&o.inputs.RightsBasis, "rights", "", "")
+	var agentMode bool
+	var aboutFile, onlyNames string
+	fs.BoolVar(&agentMode, "agent", false, "")
+	fs.StringVar(&aboutFile, "about", "", "")
+	fs.StringVar(&onlyNames, "only", "", "")
 
 	// Allow the path before or after flags.
 	args := os.Args[2:]
@@ -157,9 +180,29 @@ func main() {
 	o.noAI = o.noAI || !(useAI || o.aiFiles) // AI is opt-in
 	o.root = positional[0]
 	o.maxFileSize = int64(maxMB) << 20
+	var only []string
+	for _, n := range strings.Split(onlyNames, ",") {
+		if n = strings.TrimSpace(n); n != "" {
+			only = append(only, n)
+		}
+	}
+	if agentMode {
+		runAgentScan(o, only, aboutFile)
+		return
+	}
+	if aboutFile != "" {
+		if _, err := readAbout(aboutFile, &o.inputs); err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(2)
+		}
+	}
 
 	if abs, err := filepath.Abs(o.root); err == nil {
 		if repos := findRepos(abs); !(len(repos) == 1 && repos[0] == abs) && len(repos) > 0 {
+			if repos = filterRepos(repos, only); len(repos) == 0 {
+				fmt.Fprintln(os.Stderr, "error: none of the --only names match a repository.")
+				os.Exit(2)
+			}
 			logf("Found %d repositories under %s", len(repos), abs)
 			if _, err := runMany(o, repos); err != nil {
 				fmt.Fprintln(os.Stderr, "error:", err)
@@ -213,24 +256,33 @@ func runReport(o options) (*Report, error) {
 	gitStats, gitNote := ReadGit(root, o.salt, o.includeNames, !o.noCommitMessages)
 
 	r := BuildReport(root, sc, deps, gitStats)
-	if o.github {
+	if o.github && o.agentPrompt && !isGitDir(root) {
+		r.ghStatus = "skipped: no .git folder"
+		r.Notes = append(r.Notes, "GitHub counts were skipped: this folder has no .git folder.")
+		logf("      GitHub counts skipped for %s: it has no .git folder.", filepath.Base(root))
+	} else if o.github {
 		repo := strings.TrimSpace(o.githubRepo)
 		if repo == "" {
 			repo = detectGitHubRepo(root)
 		}
-		logf("      Reading pull requests from GitHub (%s)", orDash(repo))
+		if repo != "" {
+			logf("      Reading pull requests from GitHub (%s)", repo)
+		}
 		if repo == "" {
 			if o.multi {
-				logf("      Pull requests skipped for %s: it has no GitHub remote.", filepath.Base(root))
+				logf("      No GitHub call for %s: it has no GitHub remote, so there are no pull request counts.", filepath.Base(root))
 			} else {
 				logf("      WARNING: Pull requests were skipped: could not tell which GitHub repository this is. Type it as owner/name.")
 			}
 			r.Notes = append(r.Notes, "Pull requests were skipped: the GitHub repository could not be worked out from the git remote.")
+			r.ghStatus = "skipped: no GitHub remote"
 		} else if prs, err := ReadPullRequests(context.Background(), repo, githubToken(o.githubToken)); err != nil {
 			logf("      WARNING: Pull requests were skipped: %v", err)
 			r.Notes = append(r.Notes, "Pull requests were skipped: "+err.Error()+".")
+			r.ghStatus = "FAILED: " + err.Error()
 		} else {
 			r.PRs = prs
+			r.ghStatus = "ok"
 		}
 	}
 	logf("      Working out token counts, activity and coverage")
@@ -247,7 +299,16 @@ func runReport(o options) (*Report, error) {
 	}
 
 	var aiSent string
-	if provider != nil && !o.aiFiles {
+	if o.agentAnswer != "" {
+		if applyMetadataAnswer(r, o.agentAnswer) {
+			logf("[4/5] AI description written by your coding agent from names and counts")
+			aiSent = metadataPrompt(r)
+			r.AI = &AIUsage{Provider: "the seller's coding agent", Model: "coding agent", Mode: "names and counts only"}
+			r.Notes = append(r.Notes, "The description was written by the seller's own coding agent from names and counts only (see what-was-sent-to-ai.txt).")
+		} else {
+			r.Notes = append(r.Notes, "The coding agent's description could not be read, so it was left out.")
+		}
+	} else if provider != nil && !o.aiFiles {
 		logf("[4/5] AI description from names and counts with %s (%s)", provider.Name(), provider.Model())
 		ai := NewAIRunner(provider, o.concurrency)
 		msg := fmt.Sprintf("This sends only names and counts (languages, folder names, library names) to %s. No source code and no file contents.", provider.Name())
@@ -303,8 +364,15 @@ func runReport(o options) (*Report, error) {
 	if err := WriteReport(r, sc.Leak, o.out); err != nil {
 		return nil, err
 	}
+	if o.agentPrompt && o.agentAnswer == "" {
+		r.agentPrompt = metadataPrompt(r)
+	}
 	if aiSent != "" {
-		writeFileAtomic(filepath.Join(o.out, "what-was-sent-to-ai.txt"), []byte("This is the complete text sent to the AI provider. It holds names and counts only.\n\n"+aiSent+"\n"))
+		who := "the AI provider"
+		if o.agentAnswer != "" {
+			who = "the seller's coding agent"
+		}
+		writeFileAtomic(filepath.Join(o.out, "what-was-sent-to-ai.txt"), []byte("This is the complete text sent to "+who+". It holds names and counts only.\n\n"+aiSent+"\n"))
 	}
 	if err := writeExports(o.out, zipFileName(o.root)); err != nil {
 		logf("      Could not make the PDF, Excel or zip files: %v (report.md and report.json are fine)", err)

@@ -80,9 +80,15 @@ func (a *AIRunner) RunMetadata(ctx context.Context, r *Report) string {
 	key := sha256.Sum256([]byte(prompt))
 	text := a.ask(ctx, "meta", hex.EncodeToString(key[:]), prompt, 600)
 	a.cache.save()
+	applyMetadataAnswer(r, text)
+	return prompt
+}
+
+// applyMetadataAnswer puts a DESCRIPTION / DOMAIN / COMPONENTS answer into the report.
+func applyMetadataAnswer(r *Report, text string) bool {
 	desc, tags, comps := parseMetadataAnswer(text)
 	if desc == "" {
-		return prompt
+		return false
 	}
 	var ov strings.Builder
 	ov.WriteString("#### Purpose\n- " + desc + "\n")
@@ -94,7 +100,7 @@ func (a *AIRunner) RunMetadata(ctx context.Context, r *Report) string {
 	}
 	r.Overview = strings.TrimSpace(ov.String())
 	r.AIDomainTags = tags
-	return prompt
+	return true
 }
 
 func parseMetadataAnswer(s string) (desc, tags string, comps []string) {

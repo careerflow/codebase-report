@@ -1,46 +1,47 @@
 # Run the report tool with your coding agent
 
-Your coding agent (Claude Code, Codex, Cursor and similar) builds the tool for your
-computer and starts it. **You** then use the page that opens: you pick your code folder
-and fill in the details. The agent never touches your code or your answers.
-The report has counts and names only. It has no code in it.
+Your coding agent (Claude Code, Codex, Cursor and similar) builds the tool, runs it in the
+terminal, and writes the short description of your code. The report has counts and names
+only. It has no code in it. You need no API key.
 
 ## What you do
 
 1. **Clone the tool** (you need Git; the agent will help with Go if it is missing):
    ```
-   git clone --branch v0.7.7 --depth 1 https://github.com/careerflow/codebase-report.git
+   git clone --branch v0.7.8 --depth 1 https://github.com/careerflow/codebase-report.git
    ```
 2. **Open your coding agent inside the new `codebase-report` folder.**
 3. **Paste this prompt:**
    ```
-   Create a build of this tool for my system and run it for me.
-   Do not open my code folder. I will fill in the page myself.
+   Create a build of this tool for my system and run it for me. Follow AGENTS.md.
+   Do not open my code folder.
    ```
-   Your agent also reads `AGENTS.md` in this folder, which holds the exact steps and rules.
-4. **In the page that opens in your browser:** choose the folder that holds your
-   repositories, fill in the details (company type, industry, region, rights basis), and
-   press **Create my report**.
-5. **Review the report** on the results page.
-6. **Upload the zip** in our form: click **Open the upload form** in the page, add your
-   details and upload it. You need a Google account. The form is at https://forms.gle/2joMcpBhyKBZxfG48
+4. **Answer the agent.** It asks which folder (and which repositories) to report, asks you
+   to sign in to GitHub in your own terminal if needed (`gh auth login`), and asks you to
+   answer four questions: company type, industry, region and the basis on which you can sell
+   the code. Answer in your own words. The agent must not suggest answers. The last one goes
+   into the report buyers read.
+5. **Wait.** The tool makes the report, the agent writes the description from names and
+   counts, and the tool adds it and rebuilds the PDF, Excel and zip.
+6. **Review the report**, then **upload the zip** in our form: https://forms.gle/2joMcpBhyKBZxfG48
+   (you need a Google account).
 
 ## Is it safe?
 
-- The agent only builds the tool and starts it. It is told not to read your code folder,
-  not to use the page, and not to handle keys.
-- The tool reads your folder itself, on your computer. The report holds counts and names,
-  never code.
-- The AI description sends only names and counts to the AI provider you choose, and only if
-  you paste a key in the page. Leave the key empty and it is skipped with a note. GitHub
-  counts are read only if you sign in. You can turn either off in the page.
+- The agent builds the tool and runs its commands. It is told not to read your code folder
+  and not to handle tokens. Only the tool reads your folder, on your computer.
+- The report holds counts and names, never code. The tool checks for leaks before writing it.
+- The agent reads one file of names and counts (languages, folder and library names) to write
+  the description. That text goes to the agent's AI provider, which is the service you are
+  already using. It is saved in the report folder as `what-was-sent-to-ai.txt` so you can see it.
+- GitHub pull request and issue counts are read with your own GitHub login. Folders with no
+  `.git` folder skip this.
 - You read the report before you send it. Nothing is sent for you.
 
 ## If something goes wrong
 
 - **Go is missing:** install it from https://go.dev/dl (or `winget install GoLang.Go` on
   Windows, `brew install go` on Mac), then paste the prompt again.
-- **The page did not open:** copy the address the agent shows you (it starts with
-  `http://127.0.0.1`) into your browser.
-- **The agent asks to read your code or fill in the page:** say no.
+- **GitHub login needed:** run `gh auth login` in your own terminal, then tell the agent.
+- **The agent asks to read your code, or suggests what your answers should be:** say no.
 - **The build fails:** email the error text to sohan@careerflow.ai.
