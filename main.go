@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.5"
+const version = "0.7.6"
 
 // defaultSendTo is the address the page offers for emailing the finished zip. It is
 // set when building: go build -ldflags "-X main.defaultSendTo=name@example.com".
