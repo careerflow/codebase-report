@@ -26,7 +26,10 @@ type RepoResult struct {
 	Sample   bool    `json:"sample"`
 	Error    string  `json:"error,omitempty"`
 
-	row *InventoryRow
+	row         *InventoryRow
+	agentPrompt string
+	ghStatus    string
+	Dir         string `json:"-"`
 }
 
 const maxRepoDepth = 3
@@ -83,6 +86,7 @@ func runMany(o options, repos []string) ([]RepoResult, error) {
 		ro.root, ro.out, ro.inputs = dir, filepath.Join(o.out, name), shared
 		ro.multi = true
 		ro.githubRepo = "" // worked out from each repository's own git remote
+		ro.agentAnswer = o.agentAnswers[name]
 		rr := RepoResult{Name: name}
 		r, err := runReport(ro)
 		if err != nil {
@@ -97,6 +101,9 @@ func runMany(o options, repos []string) ([]RepoResult, error) {
 		if len(r.Languages) > 0 {
 			rr.Language = r.Languages[0].Language
 		}
+		rr.agentPrompt = r.agentPrompt
+		rr.ghStatus = r.ghStatus
+		rr.Dir = dir
 		row := *r.Inventory
 		row.Title = name
 		rr.row = &row
@@ -199,7 +206,7 @@ func zipFolder(dir, dest string) error {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || strings.HasSuffix(d.Name(), zipSuffix) || strings.HasSuffix(d.Name(), ".tmp") {
+		if err != nil || d.IsDir() || strings.HasSuffix(d.Name(), zipSuffix) || d.Name() == agentPromptFile || d.Name() == agentAnswerFile || d.Name() == runFile || strings.HasSuffix(d.Name(), ".tmp") {
 			return err
 		}
 		rel, _ := filepath.Rel(dir, p)

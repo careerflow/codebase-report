@@ -86,8 +86,9 @@ buyer can ask for those files afterwards. The pick is repeatable for the same co
 ## Prefer not to run an exe?
 
 Paste the prompt in [RUN-WITH-AN-AGENT.md](RUN-WITH-AN-AGENT.md) into your coding
-agent. It builds the tool from source and runs it for you, and is told not to open
-your code.
+agent. It builds the tool, runs it in the terminal and writes the short description for
+you (no API key needed). It is told not to open your code. The exe and the browser page
+work exactly as before.
 
 ## Build it yourself (to check the code first)
 

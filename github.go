@@ -79,11 +79,14 @@ func githubToken(given string) string {
 			return t
 		}
 	}
-	if out, err := exec.Command("gh", "auth", "token").Output(); err == nil {
+	if out, err := exec.Command(ghCommand, "auth", "token").Output(); err == nil {
 		return strings.TrimSpace(string(out))
 	}
 	return ""
 }
+
+// ghCommand is the GitHub CLI program name; tests point it at a name that does not exist.
+var ghCommand = "gh"
 
 func githubBase() string {
 	if b := os.Getenv("CODEBASE_REPORT_GITHUB_API_BASE"); b != "" {

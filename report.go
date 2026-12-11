@@ -51,6 +51,9 @@ type Report struct {
 	Notes         []string       `json:"notes,omitempty"`
 
 	inputs Inputs // seller-typed facts for the inventory row
+
+	agentPrompt string // names-and-counts text a coding agent can answer (agent mode)
+	ghStatus    string // agent mode: ok, skipped: ... or FAILED: ...
 }
 
 func BuildReport(root string, sc *Scanner, deps []Dependency, git *GitStats) *Report {
@@ -323,7 +326,11 @@ func renderMarkdown(r *Report) string {
 	// 2. What the code does
 	w("## 2. What the code does\n\n")
 	if r.Overview != "" {
-		w("*Written by AI (%s) from per-file summaries. Treat as an informed estimate.*\n\n%s\n\n", r.AI.Model, r.Overview)
+		if r.AI != nil && r.AI.Mode == "names and counts only" {
+			w("*Written by AI (%s) from names and counts only, no code. Treat as an informed estimate.*\n\n%s\n\n", r.AI.Model, r.Overview)
+		} else {
+			w("*Written by AI (%s) from per-file summaries. Treat as an informed estimate.*\n\n%s\n\n", r.AI.Model, r.Overview)
+		}
 	} else {
 		if r.AI != nil {
 			w("The AI overview could not be written because the AI requests failed. See the notes at the end of this report, then run again.\n\n")
@@ -697,7 +704,9 @@ func renderMarkdown(r *Report) string {
 	// About
 	w("## About this report\n\n")
 	w("- Leak check: %s\n", r.LeakCheck)
-	if r.AI != nil {
+	if r.AI != nil && r.AI.Requests == 0 && r.AI.Provider == "the seller's coding agent" {
+		w("- AI: description written by the seller's own coding agent from names and counts only. No other AI request was made.\n")
+	} else if r.AI != nil {
 		w("- AI: %s, model %s. %d files and %d docs were sent; %d requests, %d from cache, %d failed; %s input and %s output tokens.\n",
 			r.AI.Provider, r.AI.Model, r.AI.FilesSent, r.AI.DocsSent, r.AI.Requests, r.AI.CachedResults, r.AI.Failed,
 			num(r.AI.InputTokens), num(r.AI.OutputTokens))
