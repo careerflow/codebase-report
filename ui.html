@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careerflow Codebase Report</title>
+<style>
+:root{--blue:#1570ef;--blue-d:#175cd3;--tint:#eff8ff;--ink:#101828;--body:#4f5c65;--mute:#667085;--line:#eaecf0;--bad:#d92d20;--ok:#079455}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--body);background:#fff;font:16px/1.55 Rubik,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+h1,h2,h3,.brand{font-family:Onest,Rubik,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+nav{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 28px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:3}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.brand svg{width:28px;height:28px}
+.hero{background:radial-gradient(900px 340px at 50% -80px,#dbeafe 0%,#f5faff 55%,#fff 100%);padding:54px 20px 18px;text-align:center}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--blue);margin:0 0 14px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;letter-spacing:-.025em;margin:0 auto 16px;max-width:640px;font-weight:700}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{max-width:560px;margin:0 auto 22px;font-size:17px}
+.pills{display:flex;gap:10px 18px;justify-content:center;flex-wrap:wrap;margin-bottom:6px;font-size:14.5px;color:var(--ink)}
+.pills span{display:flex;align-items:center;gap:7px}
+.tick{width:18px;height:18px;border:1.5px solid var(--blue);border-radius:50%;display:inline-grid;place-items:center;flex:none}
+.tick:after{content:"";width:4px;height:8px;border:solid var(--blue);border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-1px,-1px)}
+main{max-width:680px;margin:26px auto 60px;padding:0 20px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px -16px rgba(16,24,40,.18)}
+.sec{padding:24px 26px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h2{font-size:17px;margin:0 0 3px;font-weight:600}
+.sec p.d{margin:0 0 14px;font-size:14.5px;color:var(--mute)}
+label.f{display:block;font-size:13.5px;font-weight:500;color:var(--ink);margin:16px 0 6px}
+input[type=text],input[type=password],input[type=number],select{width:100%;height:46px;padding:0 14px;border:1px solid #d0d5dd;border-radius:12px;font:inherit;color:var(--ink);background:#fff}
+input::placeholder,textarea::placeholder{color:#98a2b3}
+textarea{width:100%;padding:12px 14px;border:1px solid #d0d5dd;border-radius:12px;font:inherit;color:var(--ink);background:#fff;resize:vertical}
+textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #d1e9ff}
+.chart{border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:0 0 14px;background:#fff}
+.chart h4{margin:0 0 10px;font-size:14px;color:var(--ink);font-weight:600}
+.hb{display:grid;grid-template-columns:minmax(90px,200px) 1fr auto;gap:6px 10px;align-items:center;font-size:13px}
+.hb .l{color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .t{background:var(--tint);border-radius:5px;height:12px}.hb .t i{display:block;height:100%;background:var(--blue);border-radius:5px;min-width:2px}
+.hb .v{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.cols{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line);padding-top:16px}
+.cols div{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-height:1px;position:relative}
+.cols div:hover{background:var(--deep,#175cd3)}
+.cl{display:flex;gap:3px;font-size:10px;color:var(--mute);margin-top:4px}.cl span{flex:1;display:flex;justify-content:center;white-space:nowrap;min-width:0}
+input:focus,select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px #d1e9ff}
+.row{display:flex;gap:10px}
+.btn{height:46px;padding:0 20px;border-radius:12px;border:1px solid #d0d5dd;background:#fff;color:var(--ink);font:inherit;font-weight:500;font-size:14.5px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{background:#f9fafb}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:14px}
+.btn.main:hover{background:var(--blue-d)}
+.btn.wide{width:100%;height:52px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.switch b{color:var(--ink);font-weight:600;display:block;font-size:16px}
+.switch small{color:var(--mute);font-size:14px}
+.tog{position:relative;width:46px;height:26px;flex:none}
+.tog input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.tog i{position:absolute;inset:0;background:#d0d5dd;border-radius:20px;transition:.15s}
+.tog i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog input:checked+i{background:var(--blue)}
+.tog input:checked+i:after{transform:translateX(20px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px;color:var(--body)}
+.chk input{margin-top:4px;accent-color:var(--blue);width:16px;height:16px}
+.callout{margin-top:16px;padding:12px 14px;border-left:3px solid var(--blue);background:var(--tint);border-radius:0 10px 10px 0;font-size:14px;color:#175cd3}
+details summary{cursor:pointer;color:var(--blue);font-weight:500;font-size:14.5px}
+.err{color:var(--bad);font-size:14.5px;margin-top:12px;min-height:22px;text-align:center}
+.hide{display:none!important}
+.small{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+/* run */
+.steps{list-style:none;margin:18px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:9px 0;color:var(--ink);font-size:15px}
+.steps li.now .tick{border-color:#b2ddff;border-top-color:var(--blue);animation:r .9s linear infinite}
+.steps li.now .tick:after{display:none}
+@keyframes r{to{transform:rotate(360deg)}}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:30%;background:var(--blue);border-radius:6px;animation:b 1.4s ease-in-out infinite}
+@keyframes b{0%{margin-left:-30%}100%{margin-left:100%}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.frame{width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#f9fafb}
+.sec h2.ready{color:var(--ink);font-size:26px;letter-spacing:-.02em;margin:0 0 6px}
+footer{text-align:center;color:#98a2b3;font-size:13px;padding:0 20px 36px}
+/* folder picker */
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.sheet{background:#fff;border-radius:16px;width:100%;max-width:540px;max-height:82vh;display:flex;flex-direction:column;box-shadow:0 24px 48px -12px rgba(16,24,40,.35)}
+.sheet h3{margin:0;padding:18px 22px;font-size:18px;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 6px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:20px;padding:4px 13px;font:inherit;font-size:13.5px;cursor:pointer}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.cur{padding:6px 22px 10px;font-size:13px;color:var(--mute);word-break:break-all}
+.list{overflow:auto;flex:1;padding:0 12px;min-height:200px;border-top:1px solid var(--line)}
+.item{display:flex;gap:11px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;color:var(--ink);font-size:15px}
+.item:hover{background:var(--tint)}
+.item svg{width:18px;height:18px;flex:none;color:var(--blue)}
+.sheet .foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+
+/* downloads */
+.sec h3{font-family:Onest,Rubik,"Segoe UI",system-ui,sans-serif;color:var(--ink);font-size:17px;margin:0;font-weight:600}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin:14px 0 14px}
+a.file{display:flex;flex-direction:column;padding:16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:#fff;transition:.15s}
+a.file:hover{border-color:var(--blue);box-shadow:0 8px 18px -10px rgba(21,112,239,.45)}
+.ft{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:12px;letter-spacing:.02em}
+.ft.pdf{background:#fef3f2;color:#d92d20}.ft.xls{background:#ecfdf3;color:#079455}.ft.md{background:#f2f4f7;color:#475467}.ft.json{background:#fffaeb;color:#b54708}
+a.file b{font-size:15px;margin-top:12px;font-weight:600}
+a.file small{color:var(--mute);font-size:13px;line-height:1.35}
+a.file .sz{margin-top:8px;font-size:12.5px;color:#98a2b3}
+a.file .dl{margin-top:auto;padding-top:14px;color:var(--blue);font-weight:600;font-size:13.5px}
+.bar2{display:flex;gap:10px;flex-wrap:wrap}
+.bar2 .main{flex:1;min-width:220px}
+/* background AI banner */
+.ai{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;margin-top:16px;border:1px solid #b2ddff;background:var(--tint);font-size:14.5px}
+.ai b{color:var(--ink);display:block;font-weight:600}.ai small{color:var(--mute);font-size:13.5px;display:block;margin-top:2px}
+.ai.done{border-color:#abefc6;background:#ecfdf3}.ai.err{border-color:#fedf89;background:#fffaeb}
+.spin{width:20px;height:20px;border:3px solid #b2ddff;border-top-color:var(--blue);border-radius:50%;animation:r .9s linear infinite;flex:none;margin-top:2px}
+.ai.done .spin,.ai.err .spin{display:none}
+.ai .ico{width:20px;height:20px;border-radius:50%;flex:none;margin-top:2px;display:none;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.ai.done .ico{display:grid;background:var(--ok)}.ai.err .ico{display:grid;background:#f79009}
+/* report preview */
+.doc h1{font-size:22px;letter-spacing:-.02em;margin:0 0 6px}
+.doc h2{font-size:16px;margin:28px 0 10px;padding-left:10px;border-left:3px solid var(--blue)}
+.doc p{margin:0 0 10px;font-size:14.5px}
+.doc ul{margin:0 0 10px;padding-left:20px;font-size:14.5px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
+.doc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.doc th{background:var(--blue);color:#fff;text-align:left;padding:9px 12px;font-weight:600;white-space:nowrap}
+.doc td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.doc tr:nth-child(even) td{background:#f9fafb}
+.doc .r{text-align:right}
+.doc .more{color:var(--mute);font-style:italic}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--tint);border-left:3px solid var(--blue);padding:12px 14px;border-radius:8px}
+.tile b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.01em}.tile span{font-size:12.5px;color:var(--mute)}
+.tiles.wides{grid-template-columns:1fr;margin-top:-2px}.tile.wide b{font-size:14.5px;margin-top:2px}
+
+@media(max-width:560px){.two{grid-template-columns:1fr}.sec{padding:20px}}
+.mailrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.mailbtn{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #d0d5dd;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .05s}
+.mailbtn:hover{border-color:var(--blue);box-shadow:0 0 0 3px #d1e9ff}
+.mailbtn:active{transform:translateY(1px)}
+.mailbtn svg{flex:0 0 auto}
+.mailbtn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.mailbtn small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+.ai small b{display:inline;font-weight:600;color:var(--ink)}
+.rt{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.rt th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line,#e4e7ec);vertical-align:bottom}
+.rt td{padding:12px 8px;border-bottom:1px solid #f0f2f5;vertical-align:middle;font-size:14px}
+.rt tr:last-child td{border-bottom:0}
+.rt th.r,.rt td.r{text-align:right}
+.rt td.nm{word-break:break-word;font-weight:600;color:var(--ink)}
+.rt .sub{display:block;font-weight:400;color:var(--mute);font-size:12.5px;margin-top:2px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pill.ok{background:#ecfdf3;color:#067647}.pill.no{background:#f2f4f7;color:#475467}.pill.pick{background:#eff8ff;color:#1570ef}
+.rtw{overflow-x:auto;border:1px solid #e4e7ec;border-radius:12px}
+.rt td.nm{min-width:0}.rt th:first-child,.rt td:first-child{padding-left:14px}.rt th:last-child,.rt td:last-child{padding-right:14px}
+</style>
+</head>
+<body>
+<nav>
+ <div class="brand"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#1570ef"/><path d="M18.6 10.2A5.6 5.6 0 1 0 18.6 17.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Careerflow.ai</div>
+</nav>
+
+<section class="hero">
+ <p class="eyebrow">Codebase report</p>
+ <h1>Tell us about your code. <em>Not the code itself.</em></h1>
+ <p class="lead">Choose your project folder and we'll write a short PDF about it: how big it is, what it's built with and what it connects to. Your source code never goes into it.</p>
+ <div class="pills">
+  <span><i class="tick"></i>No source code in the report</span>
+  <span><i class="tick"></i>Runs on your computer</span>
+  <span><i class="tick"></i>You review it before sending</span>
+ </div>
+</section>
+
+<main>
+ <div class="panel" id="form">
+  <div class="sec">
+   <h2>Your project folder</h2>
+   <p class="d">One repository, or a folder that holds many. We'll make a report for each.</p>
+   <div class="row"><input type="text" id="path" placeholder="Choose a folder, or paste its address"><button class="btn" id="browse">Choose folder</button></div>
+   <div class="callout hide" id="multihint" style="margin-top:12px"></div>
+  </div>
+
+  <div class="sec hide" id="needkey">
+   <div class="callout" style="margin:0 0 12px">We'll add a short AI description. It sends only names and counts (languages, folder and library names), never code. It needs your AI key. Leave it empty to skip the description.</div>
+   <label class="f" for="key2">AI key (OpenAI)</label>
+   <input type="password" id="key2" placeholder="Paste your key" autocomplete="off">
+   <label class="chk"><input type="checkbox" id="remember2"><span>Remember this key on this computer</span></label>
+  </div>
+
+  <div class="sec">
+   <details open><summary>About this codebase</summary>
+    <p class="d" style="margin:10px 0 0">Only you know these. The buyer asks for where the code comes from and why you can license it. They go into the summary row. Leave anything blank to skip it.</p>
+    <label class="f" for="desc">What does it do?</label><textarea id="desc" rows="2" placeholder="One or two sentences. If the AI description is on, we'll draft this for you."></textarea>
+    <label class="f" for="dom">Business domain</label><input type="text" id="dom" placeholder="e.g. fintech; stock research; web app">
+    <div class="two">
+     <div><label class="f" for="excl">Licence terms</label><select id="excl"><option value="">Not set</option><option>non-exclusive</option><option>exclusive</option><option>either</option></select></div>
+     <div><label class="f" for="price">Asking price (USD)</label><input type="text" id="price" placeholder="Optional"></div>
+     <div><label class="f" for="repos">Repositories in this report</label><input type="number" id="repos" value="1" min="1"></div>
+    </div>
+    <div class="two">
+     <div><label class="f" for="ctype">Company type</label><input type="text" id="ctype" placeholder="e.g. startup, agency, solo developer"></div>
+     <div><label class="f" for="ind">Industry</label><input type="text" id="ind" placeholder="e.g. fintech, gaming"></div>
+     <div><label class="f" for="reg">Region</label><input type="text" id="reg" placeholder="e.g. India, EU, US"></div>
+    </div>
+    <label class="f" for="rights">Why you have the right to license it</label><input type="text" id="rights" placeholder="e.g. I wrote it and own it; company-owned and I am the founder">
+    <label class="f" for="notes">Notes for the buyer</label><textarea id="notes" rows="2" placeholder="Anything else worth knowing"></textarea>
+   </details>
+  </div>
+
+  <div class="sec">
+   <details id="adv"><summary>Advanced options</summary>
+  <div class="sec" style="padding-left:0;padding-right:0">
+   <div class="switch">
+    <div><b>Add an AI description</b><small>Drafts what the codebase does and its domain tags. Sends only names and counts, never code.</small></div>
+    <label class="tog"><input type="checkbox" id="ai" checked><i></i></label>
+   </div>
+   <div id="aibox">
+    <div class="two">
+     <div><label class="f" for="prov">AI provider</label>
+      <select id="prov"><option value="openai">OpenAI</option><option value="anthropic">Anthropic (Claude)</option><option value="gemini">Google Gemini</option></select></div>
+     <div><label class="f" for="model">Model <span style="color:var(--mute);font-weight:400">(optional)</span></label><input type="text" id="model" placeholder="Default"></div>
+    </div>
+    <label class="f" for="key">API key</label>
+    <div class="row"><input type="password" id="key" placeholder="Paste your key" autocomplete="off"><button class="btn" id="show" type="button">Show</button></div>
+    <p class="small">Already saved a key on this computer? Leave this empty.</p>
+    <label class="chk"><input type="checkbox" id="remember"><span>Remember this key on this computer</span></label>
+    <label class="chk"><input type="checkbox" id="aifiles"><span>Also write a summary of each file. <b>This sends my source code to the AI provider.</b></span></label>
+    <div class="callout" id="aicall1">Only names and counts go to <b class="provname">OpenAI</b>: languages, folder names and library names. No source code and no file contents. Your report is ready first and the description is added in the background. You can read the exact text that was sent afterwards.</div>
+    <div class="callout hide" id="aicall2" style="border-color:#f79009;background:#fffaeb;color:#93370d">The text of your largest source files and your documents is sent to <b class="provname">OpenAI</b>. Only use this if you are allowed to share the code with them.</div>
+   </div>
+   <div class="callout hide" id="noaibox">Nothing will leave your computer.</div>
+  </div>
+
+  <div class="sec" style="padding-left:0;padding-right:0">
+   <div class="switch">
+    <div><b>Add pull request history</b><small>Counts of pull requests, reviews, comments and issues, read from GitHub when a login is found.</small></div>
+    <label class="tog"><input type="checkbox" id="gh" checked><i></i></label>
+   </div>
+   <div id="ghbox" class="hide">
+    <label class="f" for="ghrepo">GitHub repository</label><input type="text" id="ghrepo" placeholder="owner/name">
+    <div id="ghlogin" class="callout hide" style="margin-top:12px">We'll use the GitHub login already on this computer.</div>
+    <div id="ghtokbox" class="hide"><label class="f" for="ghtok">GitHub token</label><input type="password" id="ghtok" placeholder="Paste a read-only token" autocomplete="off">
+     <p class="d" style="margin:6px 0 0">No GitHub login was found here. In GitHub go to Settings, Developer settings, Personal access tokens, and make a read-only token for this repository. It is used once and not saved.</p></div>
+    <div class="callout" style="margin-top:12px">Only the repository name and your token are sent, and only to GitHub. We read counts, not titles, comment text or code.</div>
+   </div>
+  </div>
+
+  <div class="sec" style="padding-left:0;padding-right:0">
+   <details><summary>More options</summary>
+    <div class="two">
+     <div><label class="f" for="maxai">Most files to summarise</label><input type="number" id="maxai" value="500" min="1"></div>
+     <div><label class="f" for="conc">AI requests at once</label><input type="number" id="conc" value="4" min="1" max="32"></div>
+     <div><label class="f" for="maxmb">Skip files over (MB)</label><input type="number" id="maxmb" value="1" min="1"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="nomsg"><span>Leave commit descriptions out of the git history</span></label>
+    <label class="chk"><input type="checkbox" id="names"><span>Show real contributor names instead of anonymous IDs</span></label>
+   </details>
+  </div>
+
+   </details>
+  </div>
+
+  <div class="sec">
+   <button class="btn main wide" id="go">Create my report</button>
+   <div class="err" id="err"></div>
+  </div>
+ </div>
+
+ <div class="panel hide" id="running">
+  <div class="sec">
+   <h2 style="font-size:22px;letter-spacing:-.02em">Creating your report</h2>
+   <p class="d" style="margin:4px 0 0">This can take a few minutes for a big project. Please keep this page open.</p>
+   <div class="bar"><i></i></div>
+   <ul class="steps" id="steps"></ul>
+  </div>
+ </div>
+
+ <div class="panel hide" id="result">
+  <div class="sec">
+   <h2 class="ready">Your report is ready</h2>
+   <p class="d" style="margin:0" id="rsub">Download it below, look it over, then send the files to Careerflow.</p>
+   <div class="ai hide" id="aibox2"><i class="spin"></i><i class="ico" id="aiico">&#10003;</i><div><b id="aititle"></b><small id="aisub"></small></div></div>
+   <div class="ai hide" id="note"><i class="ico" style="display:grid;background:#1570ef">i</i><div><small id="notetxt" style="margin:0"></small></div></div>
+   <div class="ai err hide" id="warn"><i class="ico">!</i><div><b>Heads up</b><small id="warntxt"></small></div></div>
+  </div>
+  <div class="sec">
+   <h3>Send it to Careerflow</h3>
+   <ol class="d" style="margin:0 0 14px;padding-left:20px;line-height:1.7">
+    <li>Click the email you use. The zip downloads and a new email to <b id="sendaddr">sohan@careerflow.ai</b> opens.</li>
+    <li>In that email, click the <b>paperclip</b>, pick <b class="zipn">your zip</b> from your Downloads folder, and press send.</li>
+   </ol>
+   <p class="d" id="sendbig" style="margin:0 0 12px"></p>
+   <div class="mailrow">
+    <a class="mailbtn" id="gmail" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#ea4335" d="M3 6.5 12 13l9-6.5V6a1 1 0 0 0-1-1h-.6L12 10.4 4.6 5H4a1 1 0 0 0-1 1z"/><path fill="#4285f4" d="M21 6.5V18a1 1 0 0 1-1 1h-3V9.5z"/><path fill="#34a853" d="M3 6.5V18a1 1 0 0 0 1 1h3V9.5z"/><path fill="#fbbc04" d="M17 9.5 12 13 7 9.5V19h10z" opacity="0"/></svg><span><b>Gmail</b><small>Opens in your browser</small></span></a>
+    <a class="mailbtn" id="outlook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="#0a64ad"/><ellipse cx="9.5" cy="12" rx="3.6" ry="4.1" fill="#fff"/><ellipse cx="9.5" cy="12" rx="1.7" ry="2.3" fill="#0a64ad"/><path d="M14.5 9.2h5M14.5 12h5M14.5 14.8h5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg><span><b>Outlook</b><small>Opens in your browser</small></span></a>
+    <a class="mailbtn" id="mailto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#475467" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6" stroke-linecap="round"/></svg><span><b>Mail app</b><small>Apple Mail, Outlook app…</small></span></a>
+   </div>
+   <div class="ai hide" id="attachtip" style="margin-top:14px"><i class="ico" style="display:grid;background:#1570ef">i</i><div><b>Your zip is downloading</b><small>Now attach <b class="zipn">your zip</b> to the email that just opened: click the paperclip and choose it from your Downloads folder.</small></div></div>
+   <div class="bar2" style="margin-top:14px"><a class="btn" id="dl-zip2">Download zip again</a><button class="btn" id="copyaddr">Copy the email text</button></div>
+   <p class="d" style="margin:12px 0 0">Using something else? Download the zip, then use <b>Copy the email text</b> and paste it into any email.</p>
+  </div>
+  <div class="sec hide" id="multibox">
+   <h3>Repositories</h3>
+   <p class="d" id="samplenote" style="margin:0 0 12px"></p>
+   <div class="rtw"><table class="rt" id="repotable"></table></div>
+   <div class="bar2"><a class="btn" id="dl-manifest">Download manifest (CSV)</a></div>
+  </div>
+  <div class="sec" id="singlebox">
+   <h3>Download</h3>
+   <div class="files">
+    <a class="file" id="dl-pdf"><span class="ft pdf">PDF</span><b>PDF report</b><small>Best for reading and sharing</small><span class="sz" id="sz-pdf"></span><span class="dl">Download</span></a>
+    <a class="file" id="dl-xlsx"><span class="ft xls">XLS</span><b>Excel</b><small>One sheet per table</small><span class="sz" id="sz-xlsx"></span><span class="dl">Download</span></a>
+    <a class="file" id="dl-md"><span class="ft md">MD</span><b>Markdown</b><small>The report as plain text</small><span class="sz" id="sz-md"></span><span class="dl">Download</span></a>
+    <a class="file" id="dl-git"><span class="ft md">CSV</span><b>Git history</b><small>Every commit, with description</small><span class="sz" id="sz-git"></span><span class="dl">Download</span></a>
+    <a class="file" id="dl-fs"><span class="ft md">CSV</span><b>File sample</b><small>About 10% of files, picked to represent the whole</small><span class="sz" id="sz-fs"></span><span class="dl">Download</span></a>
+    <a class="file" id="dl-csv"><span class="ft md">CSV</span><b>Summary row</b><small>One row for the buyer's sheet</small><span class="sz" id="sz-csv"></span><span class="dl">Download</span></a>
+    <a class="file" id="dl-json"><span class="ft json">JSON</span><b>JSON data</b><small>For other tools</small><span class="sz" id="sz-json"></span><span class="dl">Download</span></a>
+   </div>
+   <div class="bar2"><a class="btn main" id="dl-zip">Download everything (.zip)</a><button class="btn" id="again">Make another</button></div>
+  </div>
+  <div class="sec" id="prevsec">
+   <h3 style="margin-bottom:14px">Preview</h3>
+   <div class="doc" id="doc"></div>
+  </div>
+ </div>
+</main>
+<footer>Careerflow.ai &middot; This page only runs on your computer</footer>
+
+<div class="modal hide" id="modal">
+ <div class="sheet">
+  <h3>Choose a folder</h3>
+  <div class="chips" id="roots"></div>
+  <div class="cur" id="cur"></div>
+  <div class="list" id="list"></div>
+  <div class="foot"><button class="btn" id="cancel">Cancel</button><button class="btn main" id="pick">Use this folder</button></div>
+ </div>
+</div>
+
+<script>
+const T="__TOKEN__";
+const $=id=>document.getElementById(id);
+const api=(p,o={})=>fetch(p+(p.includes("?")?"&":"?")+"t="+T,o);
+const FOLDER='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.2l1.6 2H16a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
+const UP='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 16V4m0 0L5 9m5-5 5 5"/></svg>';
+
+async function checkGH(){
+ if(!$("gh").checked){$("ghbox").classList.add("hide");return}
+ $("ghbox").classList.remove("hide");
+ const p=$("path").value.trim();let j={repo:"",haveLogin:false};
+ try{j=await (await api("/api/githubcheck?path="+encodeURIComponent(p))).json()}catch(e){}
+ if(j.repo&&!$("ghrepo").value)$("ghrepo").value=j.repo;
+ $("ghlogin").classList.toggle("hide",!j.haveLogin);$("ghtokbox").classList.toggle("hide",j.haveLogin);
+}
+let cfg={sendTo:""};
+async function refresh(){
+ const p=$("path").value.trim();
+ try{const j=await (await api("/api/repos?path="+encodeURIComponent(p))).json();
+  const h=$("multihint");h.classList.toggle("hide",!j.count);
+  if(j.count)h.textContent="Found "+j.count+" repositories ("+(j.names||[]).join(", ")+(j.count>(j.names||[]).length?", \u2026":"")+"). We'll make one report for each, a combined manifest, and suggest about 10% of them as your sample."}catch(e){}
+ try{cfg=await (await api("/api/config?provider="+$("prov").value)).json();
+  $("needkey").classList.toggle("hide",cfg.haveKey||!$("ai").checked)}catch(e){}
+ checkGH();
+}
+$("gh").onchange=checkGH;$("path").addEventListener("change",()=>{$("ghrepo").value="";refresh()});
+function setAI(){const on=$("ai").checked;refresh();$("aibox").classList.toggle("hide",!on);$("noaibox").classList.toggle("hide",on)}
+$("ai").onchange=setAI;
+$("prov").onchange=()=>{refresh();document.querySelectorAll(".provname").forEach(e=>e.textContent=$("prov").selectedOptions[0].textContent)};
+$("aifiles").onchange=()=>{$("aicall1").classList.toggle("hide",$("aifiles").checked);$("aicall2").classList.toggle("hide",!$("aifiles").checked)};
+$("show").onclick=()=>{const k=$("key");k.type=k.type==="password"?"text":"password";$("show").textContent=k.type==="password"?"Show":"Hide"};
+
+let cur="";
+async function load(p){
+ const r=await (await api("/api/browse?path="+encodeURIComponent(p||""))).json();
+ cur=r.path;$("cur").textContent=r.path;
+ $("roots").innerHTML="";
+ r.roots.forEach(x=>{const b=document.createElement("button");b.className="chip";b.textContent=x.Name;b.onclick=()=>load(x.Path);$("roots").appendChild(b)});
+ const l=$("list");l.innerHTML="";
+ const add=(icon,n,p)=>{const d=document.createElement("div");d.className="item";d.innerHTML=icon;d.append(n);d.onclick=()=>load(p);l.appendChild(d)};
+ if(r.parent)add(UP,"Up one level",r.parent);
+ (r.dirs||[]).forEach(d=>add(FOLDER,d.Name,d.Path));
+ if(!(r.dirs||[]).length){const e=document.createElement("div");e.className="cur";e.textContent=r.message||"No folders inside this one.";l.appendChild(e)}
+}
+$("browse").onclick=()=>{$("modal").classList.remove("hide");load($("path").value)};
+$("cancel").onclick=()=>$("modal").classList.add("hide");
+$("pick").onclick=()=>{$("path").value=cur;$("modal").classList.add("hide");$("ghrepo").value="";refresh()};
+
+$("go").onclick=async()=>{
+ $("err").textContent="";shown=false;document.title="Careerflow Codebase Report";
+ if($("ai").checked&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
+ const body={path:$("path").value.trim(),useAI:$("ai").checked,provider:$("prov").value,model:$("model").value,key:$("key").value||$("key2").value,
+  rememberKey:$("remember").checked||$("remember2").checked,includeNames:$("names").checked,noCommitMessages:$("nomsg").checked,maxAIFiles:+$("maxai").value,concurrency:+$("conc").value,maxFileMB:+$("maxmb").value,aiFiles:$("ai").checked&&$("aifiles").checked,github:$("gh").checked,githubRepo:$("ghrepo").value.trim(),githubToken:$("ghtok").value.trim(),
+  inputs:{description:$("desc").value.trim(),domain_tags:$("dom").value.trim(),exclusivity:$("excl").value,price_usd:$("price").value.trim(),
+   repo_count:+$("repos").value||1,scope:(+$("repos").value>1?"multi-repository product":"single repository"),company_type:$("ctype").value.trim(),industry:$("ind").value.trim(),region:$("reg").value.trim(),rights_basis:$("rights").value.trim(),notes:$("notes").value.trim()}};
+ const r=await api("/api/start",{method:"POST",body:JSON.stringify(body)});
+ if(!r.ok){$("err").textContent=(await r.json()).error||"Something went wrong. Please try again.";return}
+ $("key").value="";$("key2").value="";$("ghtok").value="";show("running");poll();
+};
+function show(w){["form","running","result"].forEach(x=>$(x).classList.toggle("hide",x!==w));window.scrollTo(0,0)}
+const nice=l=>l.replace(/^\[\d\/\d\]\s*/,"");
+const fmt=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+let shown=false,aiWas="";
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const clean=x=>x.replace(/\*\*/g,"").replace(/`/g,"").replace(/\\\|/g,"|");
+const cells=l=>l.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>clean(x.trim()));
+function addTable(root,rows,right,h2){
+ if(!rows.length)return;
+ if(h2==="Key facts"){
+  const small=el("div","tiles"),wide=el("div","tiles wides");
+  rows.forEach(r=>{const long=(r[1]||"").length>12,t=el("div","tile"+(long?" wide":""));t.append(el("span",null,r[0]),el("b",null,r[1]||""));(long?wide:small).append(t)});
+  root.append(small,wide);return}
+ const head=rows[0].some(x=>x!=="");const wrap=el("div","tw"),tb=el("table");
+ if(head){const tr=el("tr");rows[0].forEach((x,i)=>tr.append(el("th",right[i]?"r":"",x)));const th=el("thead");th.append(tr);tb.append(th)}
+ const body=head?rows.slice(1):rows,LIM=12,tbody=el("tbody");
+ body.slice(0,LIM).forEach(r=>{const tr=el("tr");rows[0].forEach((_,i)=>tr.append(el("td",right[i]?"r":"",r[i]||"")));tbody.append(tr)});
+ if(body.length>LIM){const tr=el("tr"),td=el("td","more","\u2026and "+(body.length-LIM)+" more rows (see the PDF or Excel)");td.colSpan=rows[0].length;tr.append(td);tbody.append(tr)}
+ tb.append(tbody);wrap.append(tb);root.append(wrap);
+}
+function drawChart(kind,lines){
+ const title=lines[0]||"",items=lines.slice(1).map(x=>{const k=x.lastIndexOf(" | ");return k<0?null:{l:x.slice(0,k),v:+x.slice(k+3)}}).filter(x=>x&&!isNaN(x.v));
+ const box=el("div","chart");box.append(el("h4",null,title));if(!items.length)return box;
+ const mx=Math.max(...items.map(i=>i.v),1),nf=n=>n.toLocaleString();
+ if(kind==="columns"){
+  const c=el("div","cols"),lab=el("div","cl"),step=Math.ceil(items.length/8);
+  items.forEach((it,i)=>{const b=el("div");b.style.height=Math.max(it.v/mx*100,it.v?2:0)+"%";b.title=it.l+": "+nf(it.v);c.append(b);
+   lab.append(el("span",null,items.length<=8||i%step===0?it.l:""))});
+  box.append(c,lab);return box}
+ const g=el("div","hb");
+ items.forEach(it=>{g.append(el("span","l",it.l));const t=el("span","t"),b=el("i");b.style.width=(it.v/mx*100)+"%";t.append(b);g.append(t,el("span","v",nf(it.v)))});
+ box.append(g);return box}
+function renderDoc(md){
+ const root=$("doc");root.innerHTML="";const L=md.split("\n");let h2="",ul=null;
+ for(let i=0;i<L.length;i++){
+  const l=L[i].trimEnd();if(!l.trim()){ul=null;continue}
+  if(l.startsWith("```chart")){const blk=[];for(i++;i<L.length&&!L[i].startsWith("```");i++)blk.push(L[i]);root.append(drawChart(l.slice(8).trim(),blk));continue}
+  if(l.startsWith("# ")){root.append(el("h1",null,clean(l.slice(2))));continue}
+  if(l.startsWith("## ")){h2=clean(l.slice(3)).replace(/^\d+\.\s*/,"");root.append(el("h2",null,clean(l.slice(3))));ul=null;continue}
+  if(l.startsWith("|")){const rows=[],right=[];
+   for(;i<L.length&&L[i].trim().startsWith("|");i++){const c=cells(L[i]);
+    if(c.join("").replace(/[-: ]/g,"")==="")c.forEach((x,k)=>{if(x.endsWith(":"))right[k]=true});else rows.push(c)}
+   i--;addTable(root,rows,right,h2);ul=null;continue}
+  if(l.startsWith("- ")){if(!ul){ul=el("ul");root.append(ul)}ul.append(el("li",null,clean(l.slice(2))));continue}
+  ul=null;root.append(el("p",null,clean(l)));
+ }
+}
+async function loadDoc(){try{renderDoc(await (await api("/api/file?name=report.md")).text())}catch(e){}}
+function notify(msg){
+ document.title="\u2713 "+msg;
+ if(window.Notification&&Notification.permission==="granted"&&document.hidden)new Notification("Careerflow report",{body:msg});
+}
+function setBanner(s){
+ const b=$("aibox2");
+ if(!s.aiState){b.classList.add("hide");return}
+ b.classList.remove("hide","done","err");
+ if(s.aiState==="running"){
+  $("aititle").textContent="Adding the AI description in the background";
+  $("aisub").textContent=(s.progress||nice(s.last||"")||"Starting")+". Your report is already ready. Keep this page and the program window open; we'll tell you when it's done.";
+ }else if(s.aiState==="done"){
+  b.classList.add("done");$("aititle").textContent="AI description added";$("aisub").innerHTML="The files below and the preview now include it. <a href=\"/api/file?name=what-was-sent-to-ai.txt&t="+T+"\" target=\"_blank\">See exactly what was sent</a> (names and counts only, unless you chose file summaries).";
+ }else{
+  b.classList.add("err");$("aititle").textContent="The AI description couldn't be added";
+  $("aisub").textContent=(s.aiError||"")+" Your report above is complete without them.";
+ }
+}
+async function poll(){
+ const s=await (await api("/api/status")).json();
+ if(s.state==="running"){
+  const ul=$("steps");ul.innerHTML="";
+  const all=s.lines.map(nice).filter(l=>!/^\d+ files,/.test(l));
+  all.forEach((l,i)=>{const li=document.createElement("li");const last=i===all.length-1;
+   if(last)li.className="now";li.innerHTML='<i class="tick"></i>';li.append(last&&s.progress?s.progress:l);ul.appendChild(li)});
+  setTimeout(poll,800);return}
+ if(s.state==="error"){show("form");$("err").textContent=s.error;return}
+ const first=!shown;
+ if(first){shown=true;aiWas="";show("result")}
+ const dl=n=>"/api/file?name="+n+"&dl=1&t="+T;
+ const zn=s.zip||"codebase-report.zip";document.querySelectorAll(".zipn").forEach(e=>e.textContent=zn);
+ $("dl-zip").href=dl(zn);$("dl-pdf").href=dl("report.pdf");$("dl-md").href=dl("report.md");
+ $("dl-xlsx").href=dl("report.xlsx");$("dl-csv").href=dl("inventory-row.csv");$("dl-git").href=dl("git-history.csv");$("dl-fs").href=dl("file-sample.csv");$("dl-json").href=dl("report.json");
+ const z=s.sizes||{};
+ $("dl-git").style.display=z["git-history.csv"]?"":"none";$("dl-fs").style.display=z["file-sample.csv"]?"":"none";$("sz-fs").textContent=z["file-sample.csv"]?fmt(z["file-sample.csv"]):"";
+ $("sz-pdf").textContent=z["report.pdf"]?fmt(z["report.pdf"]):"";$("sz-xlsx").textContent=z["report.xlsx"]?fmt(z["report.xlsx"]):"";
+ $("sz-md").textContent=z["report.md"]?fmt(z["report.md"]):"";$("sz-json").textContent=z["report.json"]?fmt(z["report.json"]):"";$("sz-csv").textContent=z["inventory-row.csv"]?fmt(z["inventory-row.csv"]):"";$("sz-git").textContent=z["git-history.csv"]?fmt(z["git-history.csv"]):"";
+ const multi=!!s.multi;
+ ["singlebox","prevsec"].forEach(x=>$(x).classList.toggle("hide",multi));$("multibox").classList.toggle("hide",!multi);
+ if(multi){
+  $("rsub").textContent=(s.repos||[]).length+" reports are ready. Look them over, then send the zip file.";
+  $("dl-manifest").href=dl("manifest.csv");
+  const t=$("repotable");t.innerHTML="";
+  const hr=el("tr");[["Repository",0],["Language",0],["Tokens",1],["Buyer languages",1],["Eligible",0],["Sample",0]].forEach(([x,r])=>hr.append(el("th",r?"r":"",x)));const th=el("thead");th.append(hr);t.append(th);
+  const pill=(c,x)=>{const e=el("span","pill "+c,x);return e};
+  const tb=el("tbody");(s.repos||[]).forEach(r=>{const tr=el("tr");
+   const nm=el("td","nm",r.name);tr.append(nm);
+   if(r.error){const td=el("td",null,"Could not be reported: "+r.error);td.colSpan=5;tr.append(td)}
+   else{
+    tr.append(el("td",null,r.language||"-"),el("td","r",(r.tokens||0).toLocaleString()),el("td","r",(r.share_pct||0).toFixed(0)+"%"));
+    const e1=el("td");e1.append(r.meets_85_pct_rule?pill("ok","Yes"):pill("no","No"));
+    const e2=el("td");e2.append(r.sample?pill("pick","Suggested"):el("span",null,"\u2013"));
+    tr.append(e1,e2)}
+   tb.append(tr)});t.append(tb);
+  const okN=(s.repos||[]).filter(r=>r.meets_85_pct_rule).length;
+  $("samplenote").textContent=s.sample?"Suggested sample: "+s.sample+". The pick is repeatable and spread across languages. You can swap repositories before you send.":
+   (okN===0?"No repository can be suggested as a sample yet. The buyer only counts repositories where at least 85% of the code is in languages it pays for (Python, Java, C#, C, C++, CUDA and similar). None of these reach that, so \"Eligible\" is No for all of them. You can still send the reports.":"");
+ }
+ const zsz=z[zn]||0,nm=($("path").value.trim().split(/[\\/]/).filter(Boolean).pop()||"codebase");
+ $("mailto").href="mailto:"+encodeURIComponent(cfg.sendTo||"").replace(/%40/g,"@")+"?subject="+encodeURIComponent("Codebase report: "+nm)+"&body="+encodeURIComponent("Hi,\n\nThe codebase report is attached ("+zn+").\n\nThanks");
+ $("dl-zip2").href=dl(zn);$("dl-zip2").dataset.n=zn;
+ const to=cfg.sendTo||"",sub="Codebase report: "+nm,body="Hi,\n\nThe codebase report is attached ("+zn+").\n\nThanks",q=encodeURIComponent;
+ $("sendaddr").textContent=to||"the address you were given";
+ $("mailto").href="mailto:"+q(to).replace(/%40/g,"@")+"?subject="+q(sub)+"&body="+q(body);
+ $("gmail").href="https://mail.google.com/mail/?view=cm&fs=1&to="+q(to)+"&su="+q(sub)+"&body="+q(body);
+ $("outlook").href="https://outlook.office.com/mail/deeplink/compose?to="+q(to)+"&subject="+q(sub)+"&body="+q(body);
+ $("uploadbar").classList.toggle("hide",!cfg.uploadUrl);if(cfg.uploadUrl)$("uploadbtn").href=cfg.uploadUrl;
+ $("sendbig").textContent=zsz>20971520?"The zip is "+fmt(zsz)+". Many email services refuse files this big"+(cfg.uploadUrl?", so use the upload button.":". If yours does, email us at "+(to||"the address above")+" and we'll arrange another way to get it."):"";
+ window.mailText="To: "+(to||"(the address you were given)")+"\nSubject: "+sub+"\n\n"+body;
+ setBanner(s);
+ $("note").classList.toggle("hide",!s.note);$("notetxt").textContent=s.note||"";
+ $("warn").classList.toggle("hide",!(s.warn&&s.aiState!=="running"));$("warntxt").textContent=s.warn||"";
+ $("again").disabled=s.aiState==="running";
+ const changed=aiWas==="running"&&s.aiState!=="running";
+ if(first||changed)loadDoc();
+ if(changed)notify(s.aiState==="done"?"AI description is ready":"AI description couldn't be added");
+ aiWas=s.aiState;
+ if(s.aiState==="running")setTimeout(poll,1500);
+}
+["gmail","outlook","mailto"].forEach(id=>$(id).addEventListener("click",()=>{const a=document.createElement("a");a.href=$("dl-zip2").href;a.download=$("dl-zip2").dataset.n||"codebase-report.zip";document.body.append(a);a.click();a.remove();$("attachtip").classList.remove("hide")}));
+$("copyaddr").onclick=async()=>{try{await navigator.clipboard.writeText(window.mailText||"");$("copyaddr").textContent="Copied"}catch(e){$("copyaddr").textContent="Could not copy"}setTimeout(()=>$("copyaddr").textContent="Copy the email text",2500)};
+$("again").onclick=()=>show("form");
+setAI();checkGH();
+</script>
+</body>
+</html>

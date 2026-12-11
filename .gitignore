@@ -1,0 +1,4 @@
+dist/
+codebase-report-out/
+.env
+dist-mac/
