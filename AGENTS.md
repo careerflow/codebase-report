@@ -28,4 +28,4 @@ tool opens.
    process, give the person the command and let them run it in a terminal.
 4. Tell the person, in a few words: the page is open (or give them the address), they
    should choose their code folder and fill in the details there, review the report, and
-   email the zip it makes. Then stop.
+   upload the zip it makes in the form the page links to. Then stop.

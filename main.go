@@ -13,15 +13,11 @@ import (
 	"time"
 )
 
-const version = "0.7.6"
+const version = "0.7.7"
 
-// defaultSendTo is the address the page offers for emailing the finished zip. It is
-// set when building: go build -ldflags "-X main.defaultSendTo=name@example.com".
-var defaultSendTo = "sohan@careerflow.ai"
-
-// defaultUploadURL, when set at build time (-X main.defaultUploadURL=https://...), adds an
-// "Upload" button to the page. Use it for a shared upload folder; it suits big zips better than email.
-var defaultUploadURL = ""
+// defaultUploadURL is the form where sellers upload the finished zip. The page links to
+// it. Override when building: go build -ldflags "-X main.defaultUploadURL=https://...".
+var defaultUploadURL = "https://forms.gle/2joMcpBhyKBZxfG48"
 
 type options struct {
 	root             string

@@ -10,7 +10,7 @@ rm -rf dist-mac && mkdir -p dist-mac
 for arch in arm64 amd64; do
   name=codebase-report-$VERSION-mac-$arch
   echo "Building $name ..."
-  CGO_ENABLED=0 GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.defaultSendTo=${SEND_TO:-sohan@careerflow.ai}" -o dist-mac/$name .
+  CGO_ENABLED=0 GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "-s -w -X main.defaultUploadURL=${UPLOAD_URL:-https://forms.gle/2joMcpBhyKBZxfG48}" -o dist-mac/$name .
   # Basic local signature; a real Developer ID signature is still needed to share widely.
   command -v codesign >/dev/null && codesign --force --sign - dist-mac/$name 2>/dev/null || true
   chmod +x dist-mac/$name

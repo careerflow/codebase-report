@@ -12,9 +12,8 @@ one report for each, a combined `manifest.csv` (one row per repository) and a
 suggested sample of about 10% of the tokens, spread across languages. The page adds
 an AI description (names and counts only) and GitHub pull request and issue counts by
 default; each skips itself with a note when there is no key or GitHub login. When
-it is done, click Open email, attach the zip it downloaded (named after your folder, for example `payments-api-codebase-report.zip`) and send. The
-address on that button is sohan@careerflow.ai; change it when building with
-`SEND_TO=name@example.com sh build.sh`. The page only runs on your computer (127.0.0.1) and needs a private
+it is done, download the zip (named after your folder, for example `payments-api-codebase-report.zip`) and click **Open the upload form** to upload it with your details. The form address is built in;
+change it when building with `UPLOAD_URL=https://... sh build.sh`. The page only runs on your computer (127.0.0.1) and needs a private
 token, so no website can use it. Or run `codebase-report ui`.
 
 Command line, for people who prefer it:
