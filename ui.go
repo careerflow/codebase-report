@@ -181,10 +181,10 @@ func (s *uiServer) githubCheck(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{"repo": repo, "haveLogin": githubToken("") != ""})
 }
 
-// config tells the page whether an AI key is already saved and where to email the zip.
+// config tells the page whether an AI key is already saved and where the upload form is.
 func (s *uiServer) config(w http.ResponseWriter, r *http.Request) {
 	_, err := NewProvider(strings.ToLower(r.URL.Query().Get("provider")), "")
-	writeJSON(w, map[string]any{"haveKey": err == nil, "sendTo": defaultSendTo, "uploadUrl": defaultUploadURL})
+	writeJSON(w, map[string]any{"haveKey": err == nil, "uploadUrl": defaultUploadURL})
 }
 
 // reposFound tells the page how many repositories sit under the chosen folder.

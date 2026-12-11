@@ -9,7 +9,7 @@ The report has counts and names only. It has no code in it.
 
 1. **Clone the tool** (you need Git; the agent will help with Go if it is missing):
    ```
-   git clone --branch v0.7.6 --depth 1 https://github.com/careerflow/codebase-report.git
+   git clone --branch v0.7.7 --depth 1 https://github.com/careerflow/codebase-report.git
    ```
 2. **Open your coding agent inside the new `codebase-report` folder.**
 3. **Paste this prompt:**
@@ -22,8 +22,8 @@ The report has counts and names only. It has no code in it.
    repositories, fill in the details (company type, industry, region, rights basis), and
    press **Create my report**.
 5. **Review the report** on the results page.
-6. **Email the zip** to sohan@careerflow.ai. The page has Gmail, Outlook and Mail app buttons
-   that download the zip and open a new email for you to attach it to.
+6. **Upload the zip** in our form: click **Open the upload form** in the page, add your
+   details and upload it. You need a Google account. The form is at https://forms.gle/2joMcpBhyKBZxfG48
 
 ## Is it safe?
 

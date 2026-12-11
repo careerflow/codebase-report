@@ -133,13 +133,6 @@ a.file .dl{margin-top:auto;padding-top:14px;color:var(--blue);font-weight:600;fo
 .tiles.wides{grid-template-columns:1fr;margin-top:-2px}.tile.wide b{font-size:14.5px;margin-top:2px}
 
 @media(max-width:560px){.two{grid-template-columns:1fr}.sec{padding:20px}}
-.mailrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.mailbtn{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #d0d5dd;border-radius:12px;background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .05s}
-.mailbtn:hover{border-color:var(--blue);box-shadow:0 0 0 3px #d1e9ff}
-.mailbtn:active{transform:translateY(1px)}
-.mailbtn svg{flex:0 0 auto}
-.mailbtn b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
-.mailbtn small{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
 .ai small b{display:inline;font-weight:600;color:var(--ink)}
 .rt{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
 .rt th{text-align:left;font-weight:600;color:var(--mute);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding:10px 8px;border-bottom:1px solid var(--line,#e4e7ec);vertical-align:bottom}
@@ -277,26 +270,19 @@ a.file .dl{margin-top:auto;padding-top:14px;color:var(--blue);font-weight:600;fo
  <div class="panel hide" id="result">
   <div class="sec">
    <h2 class="ready">Your report is ready</h2>
-   <p class="d" style="margin:0" id="rsub">Download it below, look it over, then send the files to Careerflow.</p>
+   <p class="d" style="margin:0" id="rsub">Download it below, look it over, then upload the zip to Careerflow.</p>
    <div class="ai hide" id="aibox2"><i class="spin"></i><i class="ico" id="aiico">&#10003;</i><div><b id="aititle"></b><small id="aisub"></small></div></div>
    <div class="ai hide" id="note"><i class="ico" style="display:grid;background:#1570ef">i</i><div><small id="notetxt" style="margin:0"></small></div></div>
    <div class="ai err hide" id="warn"><i class="ico">!</i><div><b>Heads up</b><small id="warntxt"></small></div></div>
   </div>
   <div class="sec">
-   <h3>Send it to Careerflow</h3>
+   <h3>Upload it to Careerflow</h3>
    <ol class="d" style="margin:0 0 14px;padding-left:20px;line-height:1.7">
-    <li>Click the email you use. The zip downloads and a new email to <b id="sendaddr">sohan@careerflow.ai</b> opens.</li>
-    <li>In that email, click the <b>paperclip</b>, pick <b class="zipn">your zip</b> from your Downloads folder, and press send.</li>
+    <li>Look the report over first. Nothing is sent until you upload it yourself.</li>
+    <li>Download the zip: <b class="zipn">your zip</b>.</li>
+    <li>Open the upload form, add your details and upload the zip. You need a Google account to upload.</li>
    </ol>
-   <p class="d" id="sendbig" style="margin:0 0 12px"></p>
-   <div class="mailrow">
-    <a class="mailbtn" id="gmail" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#ea4335" d="M3 6.5 12 13l9-6.5V6a1 1 0 0 0-1-1h-.6L12 10.4 4.6 5H4a1 1 0 0 0-1 1z"/><path fill="#4285f4" d="M21 6.5V18a1 1 0 0 1-1 1h-3V9.5z"/><path fill="#34a853" d="M3 6.5V18a1 1 0 0 0 1 1h3V9.5z"/><path fill="#fbbc04" d="M17 9.5 12 13 7 9.5V19h10z" opacity="0"/></svg><span><b>Gmail</b><small>Opens in your browser</small></span></a>
-    <a class="mailbtn" id="outlook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="#0a64ad"/><ellipse cx="9.5" cy="12" rx="3.6" ry="4.1" fill="#fff"/><ellipse cx="9.5" cy="12" rx="1.7" ry="2.3" fill="#0a64ad"/><path d="M14.5 9.2h5M14.5 12h5M14.5 14.8h5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg><span><b>Outlook</b><small>Opens in your browser</small></span></a>
-    <a class="mailbtn" id="mailto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#475467" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7.5 8 6 8-6" stroke-linecap="round"/></svg><span><b>Mail app</b><small>Apple Mail, Outlook app…</small></span></a>
-   </div>
-   <div class="ai hide" id="attachtip" style="margin-top:14px"><i class="ico" style="display:grid;background:#1570ef">i</i><div><b>Your zip is downloading</b><small>Now attach <b class="zipn">your zip</b> to the email that just opened: click the paperclip and choose it from your Downloads folder.</small></div></div>
-   <div class="bar2" style="margin-top:14px"><a class="btn" id="dl-zip2">Download zip again</a><button class="btn" id="copyaddr">Copy the email text</button></div>
-   <p class="d" style="margin:12px 0 0">Using something else? Download the zip, then use <b>Copy the email text</b> and paste it into any email.</p>
+   <div class="bar2"><a class="btn" id="dl-zip2">Download the zip</a><a class="btn main hide" id="formbtn" target="_blank" rel="noopener">Open the upload form</a></div>
   </div>
   <div class="sec hide" id="multibox">
    <h3>Repositories</h3>
@@ -350,7 +336,7 @@ async function checkGH(){
  if(j.repo&&!$("ghrepo").value)$("ghrepo").value=j.repo;
  $("ghlogin").classList.toggle("hide",!j.haveLogin);$("ghtokbox").classList.toggle("hide",j.haveLogin);
 }
-let cfg={sendTo:""};
+let cfg={uploadUrl:""};
 async function refresh(){
  const p=$("path").value.trim();
  try{const j=await (await api("/api/repos?path="+encodeURIComponent(p))).json();
@@ -500,16 +486,8 @@ async function poll(){
   $("samplenote").textContent=s.sample?"Suggested sample: "+s.sample+". The pick is repeatable and spread across languages. You can swap repositories before you send.":
    (okN===0?"No repository can be suggested as a sample yet. The buyer only counts repositories where at least 85% of the code is in languages it pays for (Python, Java, C#, C, C++, CUDA and similar). None of these reach that, so \"Eligible\" is No for all of them. You can still send the reports.":"");
  }
- const zsz=z[zn]||0,nm=($("path").value.trim().split(/[\\/]/).filter(Boolean).pop()||"codebase");
- $("mailto").href="mailto:"+encodeURIComponent(cfg.sendTo||"").replace(/%40/g,"@")+"?subject="+encodeURIComponent("Codebase report: "+nm)+"&body="+encodeURIComponent("Hi,\n\nThe codebase report is attached ("+zn+").\n\nThanks");
  $("dl-zip2").href=dl(zn);$("dl-zip2").dataset.n=zn;
- const to=cfg.sendTo||"",sub="Codebase report: "+nm,body="Hi,\n\nThe codebase report is attached ("+zn+").\n\nThanks",q=encodeURIComponent;
- $("sendaddr").textContent=to||"the address you were given";
- $("mailto").href="mailto:"+q(to).replace(/%40/g,"@")+"?subject="+q(sub)+"&body="+q(body);
- $("gmail").href="https://mail.google.com/mail/?view=cm&fs=1&to="+q(to)+"&su="+q(sub)+"&body="+q(body);
- $("outlook").href="https://outlook.office.com/mail/deeplink/compose?to="+q(to)+"&subject="+q(sub)+"&body="+q(body);
- $("sendbig").textContent=zsz>20971520?"The zip is "+fmt(zsz)+". Many email services refuse files this big"+(cfg.uploadUrl?", so use the upload button.":". If yours does, email us at "+(to||"the address above")+" and we'll arrange another way to get it."):"";
- window.mailText="To: "+(to||"(the address you were given)")+"\nSubject: "+sub+"\n\n"+body;
+ $("formbtn").href=cfg.uploadUrl||"#";$("formbtn").classList.toggle("hide",!cfg.uploadUrl);
  setBanner(s);
  $("note").classList.toggle("hide",!s.note);$("notetxt").textContent=s.note||"";
  $("warn").classList.toggle("hide",!(s.warn&&s.aiState!=="running"));$("warntxt").textContent=s.warn||"";
@@ -520,8 +498,6 @@ async function poll(){
  aiWas=s.aiState;
  if(s.aiState==="running")setTimeout(poll,1500);
 }
-["gmail","outlook","mailto"].forEach(id=>$(id).addEventListener("click",()=>{const a=document.createElement("a");a.href=$("dl-zip2").href;a.download=$("dl-zip2").dataset.n||"codebase-report.zip";document.body.append(a);a.click();a.remove();$("attachtip").classList.remove("hide")}));
-$("copyaddr").onclick=async()=>{try{await navigator.clipboard.writeText(window.mailText||"");$("copyaddr").textContent="Copied"}catch(e){$("copyaddr").textContent="Could not copy"}setTimeout(()=>$("copyaddr").textContent="Copy the email text",2500)};
 $("again").onclick=()=>show("form");
 setAI();checkGH();
 </script>
