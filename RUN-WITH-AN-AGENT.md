@@ -8,7 +8,7 @@ only. It has no code in it. You need no API key.
 
 1. **Clone the tool** (you need Git; the agent will help with Go if it is missing):
    ```
-   git clone --branch v0.7.8 --depth 1 https://github.com/careerflow/codebase-report.git
+   git clone https://github.com/careerflow/codebase-report.git
    ```
 2. **Open your coding agent inside the new `codebase-report` folder.**
 3. **Paste this prompt:**

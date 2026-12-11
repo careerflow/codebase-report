@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.8"
+const version = "0.7.9"
 
 // defaultUploadURL is the form where sellers upload the finished zip. The page links to
 // it. Override when building: go build -ldflags "-X main.defaultUploadURL=https://...".
