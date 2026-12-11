@@ -508,7 +508,6 @@ async function poll(){
  $("mailto").href="mailto:"+q(to).replace(/%40/g,"@")+"?subject="+q(sub)+"&body="+q(body);
  $("gmail").href="https://mail.google.com/mail/?view=cm&fs=1&to="+q(to)+"&su="+q(sub)+"&body="+q(body);
  $("outlook").href="https://outlook.office.com/mail/deeplink/compose?to="+q(to)+"&subject="+q(sub)+"&body="+q(body);
- $("uploadbar").classList.toggle("hide",!cfg.uploadUrl);if(cfg.uploadUrl)$("uploadbtn").href=cfg.uploadUrl;
  $("sendbig").textContent=zsz>20971520?"The zip is "+fmt(zsz)+". Many email services refuse files this big"+(cfg.uploadUrl?", so use the upload button.":". If yours does, email us at "+(to||"the address above")+" and we'll arrange another way to get it."):"";
  window.mailText="To: "+(to||"(the address you were given)")+"\nSubject: "+sub+"\n\n"+body;
  setBanner(s);

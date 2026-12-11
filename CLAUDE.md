@@ -1,5 +1,7 @@
 # codebase-report
 
+> If you were asked to build and run this tool for someone (not to change its code), follow `AGENTS.md` and do only that.
+
 A Go command-line tool that data sellers run on their own machine. It writes a report (report.md + report.json) describing their codebase: size, languages, a purpose for each file, an AI overview, docs, libraries, external services, git history, quality signals and a secrets count. The report must never contain source code.
 
 ## Rules that must not break

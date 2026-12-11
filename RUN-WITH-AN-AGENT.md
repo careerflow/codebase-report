@@ -1,64 +1,46 @@
-# Run it with your own AI agent (no exe)
+# Run the report tool with your coding agent
 
-For sellers who would rather not run an exe. You paste one prompt into the coding
-agent you already use (Claude Code, Codex, Cursor, Copilot agent and similar). The
-agent downloads the tool's source, builds it on your machine, runs it on your
-code and gives you a zip to email. The prompt tells the agent not to open your
-code, so only command output passes through it.
+Your coding agent (Claude Code, Codex, Cursor and similar) builds the tool for your
+computer and starts it. **You** then use the page that opens: you pick your code folder
+and fill in the details. The agent never touches your code or your answers.
+The report has counts and names only. It has no code in it.
 
-## What the seller does
+## What you do
 
-1. Open your agent in an empty working folder (not inside your code).
-2. Paste the prompt below. Change `<YOUR CODE FOLDER>` to the folder that holds your
-   repositories (one repository, or a folder of many).
-3. When it finishes, email the zip it names to sohan@careerflow.ai.
+1. **Clone the tool** (you need Git; the agent will help with Go if it is missing):
+   ```
+   git clone --branch v0.7.6 --depth 1 https://github.com/careerflow/codebase-report.git
+   ```
+2. **Open your coding agent inside the new `codebase-report` folder.**
+3. **Paste this prompt:**
+   ```
+   Create a build of this tool for my system and run it for me.
+   Do not open my code folder. I will fill in the page myself.
+   ```
+   Your agent also reads `AGENTS.md` in this folder, which holds the exact steps and rules.
+4. **In the page that opens in your browser:** choose the folder that holds your
+   repositories, fill in the details (company type, industry, region, rights basis), and
+   press **Create my report**.
+5. **Review the report** on the results page.
+6. **Email the zip** to sohan@careerflow.ai. The page has Gmail, Outlook and Mail app buttons
+   that download the zip and open a new email for you to attach it to.
 
-## The prompt
+## Is it safe?
 
-```
-I want to create a codebase report with an open-source command line tool. The report
-describes my code (size, languages, libraries, git history) and contains no source code.
-
-IMPORTANT RULES, follow them exactly:
-- Do NOT open, read, list, search, summarise or print any file inside my code folder
-  yourself. Only the tool may read it. My code must not pass through you.
-- Do NOT ask for, read or handle any API keys, tokens or passwords. Do not turn on
-  AI or GitHub features. Run the tool with its defaults.
-- Run only the commands below. If one fails, show me the error message and stop.
-  Do not try to fix it by looking inside my code folder.
-- Do not upload or send anything anywhere, and do not send email for me.
-
-My code folder: <YOUR CODE FOLDER>
-
-Steps:
-1. Check Go 1.24 or newer is installed (go version). If it is not, tell me to install
-   it from https://go.dev/dl and stop.
-2. In a NEW empty folder that is not inside my code folder, download the tool's source
-   from https://github.com/careerflow/codebase-report (tag v0.7.5), for example:
-   git clone --branch v0.7.5 --depth 1 https://github.com/careerflow/codebase-report.git codebase-report-src
-3. cd codebase-report-src, then build it: go build -o codebase-report .
-   (It has no dependencies, so nothing else is downloaded.)
-4. Run it on my folder and write the output next to the tool, for example:
-   ./codebase-report scan "<YOUR CODE FOLDER>" --out ../codebase-report-out
-   (On Windows the program is codebase-report.exe.)
-   If my folder holds several git repositories it makes one report for each plus a
-   manifest.csv.
-5. When it finishes, tell me the full path of the zip (named <folder>-codebase-report.zip) inside the output
-   folder, and how many repositories it reported on. Nothing else.
-
-Then I will look at the report myself and email the zip to sohan@careerflow.ai.
-```
-
-## What the agent sees and what it doesn't
-
-- It sees the commands it runs and their output (progress lines, the output folder).
-- It is told not to open your code, and the tool reads your folder itself on your
-  machine. The report contains counts and names, never code.
-- The prompt leaves AI and GitHub off, so the tool makes no network calls. Only the
-  agent's own download of the tool's source goes over the network.
+- The agent only builds the tool and starts it. It is told not to read your code folder,
+  not to use the page, and not to handle keys.
+- The tool reads your folder itself, on your computer. The report holds counts and names,
+  never code.
+- The AI description sends only names and counts to the AI provider you choose, and only if
+  you paste a key in the page. Leave the key empty and it is skipped with a note. GitHub
+  counts are read only if you sign in. You can turn either off in the page.
+- You read the report before you send it. Nothing is sent for you.
 
 ## If something goes wrong
 
-- *Go is missing:* install it from https://go.dev/dl and run the prompt again.
-- *Build fails:* send the error text to sohan@careerflow.ai.
-- *Your agent asks to read your code:* say no. The tool does not need it to.
+- **Go is missing:** install it from https://go.dev/dl (or `winget install GoLang.Go` on
+  Windows, `brew install go` on Mac), then paste the prompt again.
+- **The page did not open:** copy the address the agent shows you (it starts with
+  `http://127.0.0.1`) into your browser.
+- **The agent asks to read your code or fill in the page:** say no.
+- **The build fails:** email the error text to sohan@careerflow.ai.
