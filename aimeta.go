@@ -15,7 +15,8 @@ import (
 func metadataPrompt(r *Report) string {
 	var sb strings.Builder
 	sb.WriteString("Facts about a software codebase (names and counts only; no code is included):\n")
-	fmt.Fprintf(&sb, "- %d files, %d lines of code, %d test files\n", r.Totals.Files, r.Totals.Code, r.Quality.TestFiles)
+	srcLines, srcFiles := sourceFigures(r)
+	fmt.Fprintf(&sb, "- %d source files, %d lines of code (source, markup and config only; these are the figures the report shows), %d test files\n", srcFiles, srcLines, r.Quality.TestFiles)
 	if q := r.Qualification; q != nil {
 		fmt.Fprintf(&sb, "- about %d tokens of counted source\n", q.CountedTokens)
 	}
@@ -61,14 +62,25 @@ func metadataPrompt(r *Report) string {
 	if len(r.Quality.Infrastructure) > 0 {
 		sb.WriteString("- infrastructure: " + strings.Join(r.Quality.Infrastructure, ", ") + "\n")
 	}
+	if len(r.AgentFiles) > 0 {
+		sb.WriteString("- AI coding-agent files present (names only): " + strings.Join(r.AgentFiles, ", ") + "\n")
+	}
 	sb.WriteString("\nFolders (name and number of files):\n" + folderTree(r.Files))
+	if t := workspaceFacts(r); t != "" {
+		sb.WriteString("\n" + t)
+	}
+	if t := linkedFacts(r); t != "" {
+		sb.WriteString("\n" + t)
+	}
 	sb.WriteString(`
-From these facts only, write a short description of what this codebase probably is. Reply in exactly this format, with no code and no extra text:
-DESCRIPTION: two or three plain sentences saying what the product does, who likely uses it and how it is built
+From these facts only, write a detailed description of what this codebase probably is. Reply in exactly this format, with no code and no extra text:
+DESCRIPTION: one paragraph of five to eight plain sentences: what the product does and who likely uses it; how it is built (languages, frameworks, data stores, external services); what the folder layout suggests about how the code is organised; how big and how active it is
+SUBPROJECTS: if the facts above list parts of a monorepo or linked repositories, one entry for every one of them in the form "name: what it probably does", separated by semicolons; otherwise write none
+AI USE: one or two sentences: does the product itself use AI (judge from the libraries and services), and are AI coding-agent files present
 DOMAIN: three to six business domain and product type tags, most specific first, separated by semicolons
 COMPONENTS:
-- three to six bullets naming the main parts, judged from folder and library names
-Say "probably" where you are inferring. Do not invent company names.`)
+- five to eight bullets naming the main parts, judged from folder and library names
+Say "probably" where you are inferring. Do not invent company names. When you give a size, use only the file, line, commit and contributor figures listed above, exactly or rounded; never use another total.`)
 	return sb.String()
 }
 
@@ -78,45 +90,97 @@ func (a *AIRunner) RunMetadata(ctx context.Context, r *Report) string {
 	a.usage.Mode = "names and counts only"
 	prompt := metadataPrompt(r)
 	key := sha256.Sum256([]byte(prompt))
-	text := a.ask(ctx, "meta", hex.EncodeToString(key[:]), prompt, 600)
+	text := a.ask(ctx, "meta", hex.EncodeToString(key[:]), prompt, 1500)
 	a.cache.save()
 	applyMetadataAnswer(r, text)
 	return prompt
 }
 
-// applyMetadataAnswer puts a DESCRIPTION / DOMAIN / COMPONENTS answer into the report.
+// applyMetadataAnswer puts a DESCRIPTION / SUBPROJECTS / AI USE / DOMAIN / COMPONENTS
+// answer into the report. Older answers with only DESCRIPTION, DOMAIN and COMPONENTS still work.
 func applyMetadataAnswer(r *Report, text string) bool {
-	desc, tags, comps := parseMetadataAnswer(text)
-	if desc == "" {
+	m := parseMetaAnswer(text)
+	if m.Desc == "" {
 		return false
 	}
 	var ov strings.Builder
-	ov.WriteString("#### Purpose\n- " + desc + "\n")
-	if len(comps) > 0 {
+	ov.WriteString("#### Purpose\n- " + m.Desc + "\n")
+	if len(m.Subs) > 0 {
+		ov.WriteString("#### Parts and linked repositories\n")
+		for _, c := range m.Subs {
+			ov.WriteString("- " + c + "\n")
+		}
+	}
+	if m.AIUse != "" {
+		ov.WriteString("#### Use of AI\n- " + m.AIUse + "\n")
+	}
+	if len(m.Comps) > 0 {
 		ov.WriteString("#### Main components\n")
-		for _, c := range comps {
+		for _, c := range m.Comps {
 			ov.WriteString("- " + c + "\n")
 		}
 	}
 	r.Overview = strings.TrimSpace(ov.String())
-	r.AIDomainTags = tags
+	r.AIDomainTags = m.Tags
 	return true
 }
 
+type metaAnswer struct {
+	Desc, Tags, AIUse string
+	Subs, Comps       []string
+}
+
 func parseMetadataAnswer(s string) (desc, tags string, comps []string) {
-	inComps := false
+	m := parseMetaAnswer(s)
+	return m.Desc, m.Tags, m.Comps
+}
+
+// parseMetaAnswer reads the labelled lines of an answer. A line that wraps onto the
+// next line is joined to the field it belongs to.
+func parseMetaAnswer(s string) metaAnswer {
+	var m metaAnswer
+	cur := ""
 	for _, line := range strings.Split(s, "\n") {
 		line = strings.TrimSpace(line)
+		up := strings.ToUpper(line)
+		field := func(label string) string { return strings.TrimSpace(line[len(label):]) }
 		switch {
-		case strings.HasPrefix(strings.ToUpper(line), "DESCRIPTION:"):
-			desc, inComps = strings.TrimSpace(line[len("DESCRIPTION:"):]), false
-		case strings.HasPrefix(strings.ToUpper(line), "DOMAIN:"):
-			tags, inComps = strings.TrimSpace(line[len("DOMAIN:"):]), false
-		case strings.HasPrefix(strings.ToUpper(line), "COMPONENTS:"):
-			inComps = true
-		case inComps && strings.HasPrefix(line, "- "):
-			comps = append(comps, strings.TrimSpace(line[2:]))
+		case strings.HasPrefix(up, "DESCRIPTION:"):
+			m.Desc, cur = field("DESCRIPTION:"), "desc"
+		case strings.HasPrefix(up, "SUBPROJECTS:"):
+			cur = "subs"
+			m.Subs = append(m.Subs, splitSubs(field("SUBPROJECTS:"))...)
+		case strings.HasPrefix(up, "AI USE:"):
+			m.AIUse, cur = field("AI USE:"), "ai"
+		case strings.HasPrefix(up, "DOMAIN:"):
+			m.Tags, cur = field("DOMAIN:"), "tags"
+		case strings.HasPrefix(up, "COMPONENTS:"):
+			cur = "comps"
+		case cur == "comps" && strings.HasPrefix(line, "- "):
+			m.Comps = append(m.Comps, strings.TrimSpace(line[2:]))
+		case cur == "subs" && strings.HasPrefix(line, "- "):
+			m.Subs = append(m.Subs, splitSubs(strings.TrimSpace(line[2:]))...)
+		case line == "":
+		case cur == "desc":
+			m.Desc += " " + line
+		case cur == "ai":
+			m.AIUse += " " + line
+		case cur == "subs":
+			m.Subs = append(m.Subs, splitSubs(line)...)
 		}
 	}
-	return
+	return m
+}
+
+// splitSubs splits a SUBPROJECTS value on semicolons; "none" means there are none.
+func splitSubs(v string) []string {
+	var out []string
+	for _, p := range strings.Split(v, ";") {
+		p = strings.TrimSpace(p)
+		if p == "" || strings.EqualFold(strings.Trim(p, ". "), "none") {
+			continue
+		}
+		out = append(out, p)
+	}
+	return out
 }

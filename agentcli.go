@@ -305,15 +305,26 @@ func runFinish(args []string) {
 		die(2, "error: no usable answer for: %s.\nEach answer must start with its header line (%s name) and then have DESCRIPTION:, DOMAIN: and COMPONENTS: lines, exactly as %s asks. Fix %s and run this again.",
 			strings.Join(missing, ", "), repoMarker, agentPromptFile, ansPath)
 	}
+	// A repository with a saved scan needs no GitHub call; one without is scanned again.
+	var scanAgain []string
+	if rc.Multi {
+		for i, n := range repoOutNames(rc.Repos) {
+			if loadScanState(filepath.Join(dir, n), rc.Repos[i]) == nil {
+				scanAgain = append(scanAgain, rc.Repos[i])
+			}
+		}
+	} else if loadScanState(dir, rc.Path) == nil {
+		scanAgain = []string{rc.Path}
+	}
 	if need := githubToken(""); need == "" {
-		for _, r := range rc.Repos {
+		for _, r := range scanAgain {
 			if isGitDir(r) && detectGitHubRepo(r) != "" {
 				die(3, "GITHUB LOGIN NEEDED: no GitHub login was found. Ask the person to run `gh auth login` in their own terminal, then run this again.")
 			}
 		}
 	}
 	o := options{root: rc.Path, out: rc.Out, inputs: rc.Inputs, salt: rc.Salt, includeNames: rc.IncludeNames, noCommitMessages: rc.NoCommitMessages,
-		maxFileSize: rc.MaxFileSize, concurrency: rc.Concurrency, github: true, noAI: true, yes: true, agentPrompt: true}
+		maxFileSize: rc.MaxFileSize, concurrency: rc.Concurrency, github: true, noAI: true, yes: true, agentPrompt: true, fromState: true}
 	if o.maxFileSize == 0 {
 		o.maxFileSize = 1 << 20
 	}

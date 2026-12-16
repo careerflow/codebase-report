@@ -55,11 +55,16 @@ You drive it in the terminal. You do not use the browser page.
 7. **Write the descriptions.** Read only `codebase-report-out/ai-prompt.txt`. It has names
    and counts, no code. For each repository write the answer in the format it asks for into
    `codebase-report-out/ai-answer.txt`. Describe only what the names and counts support.
-   Do not invent products or customers. Read it and write the answers straight away. Do not
+   Do not invent products or customers. Fill in every field a section asks for: a detailed
+   DESCRIPTION, SUBPROJECTS (name each child of a monorepo or linked repository and say what
+   it probably does, using your own answers for those repositories), AI USE, DOMAIN and
+   COMPONENTS. Read it and write the answers straight away. Do not
    ask the person for permission first: the file holds only names and counts, and the
    person has already agreed to this by choosing the agent route.
-8. **Finish.** Run `codebase-report finish --out codebase-report-out`. It adds your text, checks
-   the report for leaks, and rebuilds the PDF, Excel and zip. If it says an answer is
+8. **Finish.** Run `codebase-report finish --out codebase-report-out`. It adds your text to the
+   scan that was already saved (it does not read the code folder again, so it is quick),
+   checks the report for leaks, and rebuilds the PDF, Excel and zip. Never open
+   `scan-state.json`, and never upload it: it is a working file like `run.json`. If it says an answer is
    unusable, fix `ai-answer.txt` as it says and run it again.
 9. **Hand over.** Tell the person the zip path it printed and that they should look the
    report over, then upload the zip in the form at https://forms.gle/2joMcpBhyKBZxfG48

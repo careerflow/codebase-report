@@ -161,6 +161,10 @@ type Scanner struct {
 	Det           *Detector
 	Leak          *LeakIndex
 	ignore        []ignorePattern
+
+	// sink, when set, makes Walk a quick pass for the leak check: it applies the same file
+	// rules but only hands each code, document and markup file to sink (no detection).
+	sink func(data []byte)
 }
 
 func NewScanner(root string, maxSize int64) *Scanner {
@@ -210,6 +214,12 @@ func (s *Scanner) Walk() error {
 		}
 		if isBinary(data) {
 			s.Totals.SkippedBinary++
+			return nil
+		}
+		if s.sink != nil {
+			if k := detectLang(name).Kind; k == kindCode || k == kindDocs || k == kindMarkup {
+				s.sink(data)
+			}
 			return nil
 		}
 		lang := detectLang(name)

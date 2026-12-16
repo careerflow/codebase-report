@@ -46,6 +46,8 @@ type Report struct {
 	Quality       Quality        `json:"quality"`
 	Secrets       SecretStats    `json:"secrets_check"`
 	Files         []*FileInfo    `json:"files"`
+	Linked        []LinkedRepo   `json:"linked_repositories,omitempty"`
+	AgentFiles    []string       `json:"ai_coding_agent_files,omitempty"`
 	AI            *AIUsage       `json:"ai,omitempty"`
 	LeakCheck     string         `json:"leak_check"`
 	Notes         []string       `json:"notes,omitempty"`
@@ -86,8 +88,16 @@ func BuildReport(root string, sc *Scanner, deps []Dependency, git *GitStats) *Re
 	return r
 }
 
+// leakChecker finds and removes source lines inside report text. LeakIndex does it from
+// an index built while scanning; hitLeak does it from the matches found by a second look
+// at the files (see state.go).
+type leakChecker interface {
+	Find(text string) []string
+	Redact(s string) (string, int)
+}
+
 // WriteReport runs the leak check, then writes report.md and report.json.
-func WriteReport(r *Report, leak *LeakIndex, outDir string) error {
+func WriteReport(r *Report, leak leakChecker, outDir string) error {
 	removed := 0
 	for _, f := range r.Files {
 		var n int
@@ -337,6 +347,20 @@ func renderMarkdown(r *Report) string {
 		} else {
 			w("No AI overview (turn on AI summaries to generate one).\n\n")
 		}
+	}
+	if len(r.Linked) > 0 {
+		w("**Linked repositories (git submodules).** Each is its own repository with its own report.\n\n| Folder | Repository | Code here |\n|---|---|---|\n")
+		for _, l := range r.Linked {
+			in := "not checked out, not counted"
+			if l.CheckedOut {
+				in = "checked out, counted"
+			}
+			w("| %s | %s | %s |\n", cell(l.Path), cell(l.Repo), in)
+		}
+		w("\n")
+	}
+	if len(r.AgentFiles) > 0 {
+		w("**AI coding-agent files present** (names only, not read): %s.\n\n", cell(strings.Join(r.AgentFiles, ", ")))
 	}
 
 	// 3. Docs

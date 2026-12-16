@@ -87,13 +87,7 @@ func BuildInventory(r *Report, in Inputs) InventoryRow {
 	if row.Description == "" {
 		row.Description = overviewPurpose(r.Overview)
 	}
-	srcCode, srcFiles := 0, 0
-	for _, f := range r.Files {
-		if isSourceKind(f.Kind) {
-			srcCode += f.Code
-			srcFiles++
-		}
-	}
+	srcCode, srcFiles := sourceFigures(r)
 	row.LinesOfCode, row.SourceFiles = itoa(srcCode), itoa(srcFiles)
 	row.LoCBasis = "Code lines (no blanks or comments) in source, markup and config files, counted by codebase-report v" + version + ". Docs, data files and lockfiles are excluded."
 	row.TestFiles = itoa(r.Quality.TestFiles)

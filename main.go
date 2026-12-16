@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.9"
+const version = "0.7.10"
 
 // defaultUploadURL is the form where sellers upload the finished zip. The page links to
 // it. Override when building: go build -ldflags "-X main.defaultUploadURL=https://...".
@@ -41,6 +41,7 @@ type options struct {
 	agentPrompt      bool              // agent mode: GitHub counts required, leave a brief for the coding agent
 	agentAnswer      string            // the agent's description for this folder
 	agentAnswers     map[string]string // the agent's descriptions by repository name (many repositories)
+	fromState        bool              // finish: use the scan saved by `scan --agent` instead of scanning again
 }
 
 func usage() {
@@ -232,6 +233,13 @@ func runReport(o options) (*Report, error) {
 		return nil, fmt.Errorf("%s is not a folder", o.root)
 	}
 
+	if o.fromState && o.agentAnswer != "" {
+		if st := loadScanState(o.out, root); st != nil {
+			return finishFromState(o, root, st)
+		}
+		logf("      No saved scan for %s, so its folder is scanned again.", filepath.Base(root))
+	}
+
 	var provider Provider
 	if !o.noAI {
 		provider, err = NewProvider(o.llm, o.model)
@@ -256,6 +264,8 @@ func runReport(o options) (*Report, error) {
 	gitStats, gitNote := ReadGit(root, o.salt, o.includeNames, !o.noCommitMessages)
 
 	r := BuildReport(root, sc, deps, gitStats)
+	r.Linked = readSubmodules(root)
+	r.AgentFiles = agentSignals(root, sc.Files)
 	if o.github && o.agentPrompt && !isGitDir(root) {
 		r.ghStatus = "skipped: no .git folder"
 		r.Notes = append(r.Notes, "GitHub counts were skipped: this folder has no .git folder.")
@@ -302,6 +312,7 @@ func runReport(o options) (*Report, error) {
 	if o.agentAnswer != "" {
 		if applyMetadataAnswer(r, o.agentAnswer) {
 			logf("[4/5] AI description written by your coding agent from names and counts")
+			warnDescriptionFigures(r, o.agentAnswer)
 			aiSent = metadataPrompt(r)
 			r.AI = &AIUsage{Provider: "the seller's coding agent", Model: "coding agent", Mode: "names and counts only"}
 			r.Notes = append(r.Notes, "The description was written by the seller's own coding agent from names and counts only (see what-was-sent-to-ai.txt).")
@@ -360,6 +371,14 @@ func runReport(o options) (*Report, error) {
 		logf("[4/5] AI summaries skipped (turn on with --ai)")
 	}
 
+	if o.agentPrompt && o.agentAnswer == "" {
+		// scan --agent: keep the finished analysis so finish need not scan again
+		if err := os.MkdirAll(o.out, 0o755); err == nil {
+			if err := saveScanState(o.out, root, r); err != nil {
+				logf("      Could not save the scan for a faster finish: %v (finish will scan again)", err)
+			}
+		}
+	}
 	logf("[5/5] Leak check and writing report")
 	if err := WriteReport(r, sc.Leak, o.out); err != nil {
 		return nil, err

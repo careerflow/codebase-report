@@ -26,9 +26,12 @@ func agentPromptText(dir string, items []agentItem) string {
 	sb.WriteString("library names). It contains no source code.\n\n")
 	sb.WriteString("YOUR TASK: for each section, write the answer in the format the section asks for.\n")
 	sb.WriteString("Do not read any other file and do not open the person's code folder.\n")
+	sb.WriteString("Write each answer with every field its section asks for (DESCRIPTION, SUBPROJECTS, AI USE, DOMAIN, COMPONENTS).\n")
+	sb.WriteString("If a repository links to or contains other repositories that have their own section in this file,\n")
+	sb.WriteString("use what you wrote for those sections to say what each of them does.\n")
 	fmt.Fprintf(&sb, "Save all answers in one file: %s\n", filepath.Join(dir, agentAnswerFile))
 	sb.WriteString("Start each answer with its own header line, exactly as it appears below, for example:\n\n")
-	sb.WriteString(repoMarker + " name\nDESCRIPTION: ...\nDOMAIN: ...\nCOMPONENTS:\n- ...\n\n")
+	sb.WriteString(repoMarker + " name\nDESCRIPTION: ...\nSUBPROJECTS: ...\nAI USE: ...\nDOMAIN: ...\nCOMPONENTS:\n- ...\n\n")
 	for _, it := range items {
 		sb.WriteString("==============================\n")
 		sb.WriteString(repoMarker + " " + it.Name + "\n\n")

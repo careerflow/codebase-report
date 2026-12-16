@@ -69,18 +69,30 @@ func isGitDir(p string) bool {
 
 // runMany makes one report per repository under o.out/<name>/, then a combined
 // manifest.csv (one row per repository) and one zip of everything.
-func runMany(o options, repos []string) ([]RepoResult, error) {
-	var results []RepoResult
+// repoOutNames gives each repository its report folder name: the folder name, with a
+// number added when two repositories share one.
+func repoOutNames(repos []string) []string {
 	used := map[string]int{}
-	shared := o.inputs
-	shared.Description, shared.Price = "", ""               // these differ for every repository
-	shared.RepoCount, shared.Scope = 1, "single repository" // each row describes one repository
+	out := make([]string, len(repos))
 	for i, dir := range repos {
 		name := filepath.Base(dir)
 		if n := used[name]; n > 0 {
 			name = fmt.Sprintf("%s-%d", name, n+1)
 		}
 		used[filepath.Base(dir)]++
+		out[i] = name
+	}
+	return out
+}
+
+func runMany(o options, repos []string) ([]RepoResult, error) {
+	var results []RepoResult
+	shared := o.inputs
+	shared.Description, shared.Price = "", ""               // these differ for every repository
+	shared.RepoCount, shared.Scope = 1, "single repository" // each row describes one repository
+	names := repoOutNames(repos)
+	for i, dir := range repos {
+		name := names[i]
 		logf("Repository %d of %d: %s", i+1, len(repos), name)
 		ro := o
 		ro.root, ro.out, ro.inputs = dir, filepath.Join(o.out, name), shared
@@ -206,7 +218,7 @@ func zipFolder(dir, dest string) error {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || strings.HasSuffix(d.Name(), zipSuffix) || d.Name() == agentPromptFile || d.Name() == agentAnswerFile || d.Name() == runFile || strings.HasSuffix(d.Name(), ".tmp") {
+		if err != nil || d.IsDir() || strings.HasSuffix(d.Name(), zipSuffix) || d.Name() == agentPromptFile || d.Name() == agentAnswerFile || d.Name() == runFile || d.Name() == stateFile || strings.HasSuffix(d.Name(), ".tmp") {
 			return err
 		}
 		rel, _ := filepath.Rel(dir, p)
