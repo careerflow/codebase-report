@@ -328,3 +328,11 @@ func shareDocs(root, outDir string, r *Report) {
 		}
 	}
 }
+
+// aiNote says truthfully what the seller's agent saw.
+func aiNote(r *Report) string {
+	if r.inputs.ShareSample {
+		return "The description was written by the seller's own coding agent from names and counts (see what-was-sent-to-ai.txt); the agent also opened the sample candidate files to choose the sample."
+	}
+	return "The description was written by the seller's own coding agent from names and counts only (see what-was-sent-to-ai.txt)."
+}

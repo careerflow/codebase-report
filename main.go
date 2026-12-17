@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.11"
+const version = "0.7.12"
 
 // defaultUploadURL is the form where sellers upload the finished zip. The page links to
 // it. Override when building: go build -ldflags "-X main.defaultUploadURL=https://...".
@@ -332,7 +332,7 @@ func runReport(o options) (*Report, error) {
 			warnDescriptionFigures(r, o.agentAnswer)
 			aiSent = metadataPrompt(r)
 			r.AI = &AIUsage{Provider: "the seller's coding agent", Model: "coding agent", Mode: "names and counts only"}
-			r.Notes = append(r.Notes, "The description was written by the seller's own coding agent from names and counts only (see what-was-sent-to-ai.txt).")
+			r.Notes = append(r.Notes, aiNote(r))
 		} else {
 			r.Notes = append(r.Notes, "The coding agent's description could not be read, so it was left out.")
 		}

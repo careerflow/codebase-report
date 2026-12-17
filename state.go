@@ -170,7 +170,7 @@ func finishFromState(o options, root string, st *scanState) (*Report, error) {
 		warnDescriptionFigures(r, o.agentAnswer)
 		aiSent = metadataPrompt(r)
 		r.AI = &AIUsage{Provider: "the seller's coding agent", Model: "coding agent", Mode: "names and counts only"}
-		r.Notes = append(r.Notes, "The description was written by the seller's own coding agent from names and counts only (see what-was-sent-to-ai.txt).")
+		r.Notes = append(r.Notes, aiNote(r))
 	} else {
 		r.Notes = append(r.Notes, "The coding agent's description could not be read, so it was left out.")
 	}

@@ -296,6 +296,9 @@ func renderMarkdown(r *Report) string {
 
 	w("## Key facts\n\n| | |\n|---|---|\n")
 	w("| Files | %s |\n| Lines of code | %s |\n", num(r.Totals.Files), num(r.Totals.Code))
+	if sl, sf := sourceFigures(r); sf > 0 && (sf != r.Totals.Files || sl != r.Totals.Code) {
+		w("| Source, markup and config only | %s files, %s lines of code (docs, data and other files left out) |\n", num(sf), num(sl))
+	}
 	var top []string
 	for i, l := range r.Languages {
 		if i == 3 {
@@ -352,9 +355,9 @@ func renderMarkdown(r *Report) string {
 	w("## 2. What the code does\n\n")
 	if r.Overview != "" {
 		if r.AI != nil && r.AI.Mode == "names and counts only" {
-			w("*Written by AI (%s) from names and counts only, no code. Treat as an informed estimate.*\n\n%s\n\n", r.AI.Model, r.Overview)
+			w("*Written by AI (%s) from names and counts only, no code.*\n\n%s\n\n", r.AI.Model, r.Overview)
 		} else {
-			w("*Written by AI (%s) from per-file summaries. Treat as an informed estimate.*\n\n%s\n\n", r.AI.Model, r.Overview)
+			w("*Written by AI (%s) from per-file summaries.*\n\n%s\n\n", r.AI.Model, r.Overview)
 		}
 	} else {
 		if r.AI != nil {
@@ -397,13 +400,27 @@ func renderMarkdown(r *Report) string {
 	if len(r.Docs) == 0 {
 		w("No documentation files found.\n\n")
 	} else {
-		w("| Document | Lines | Summary |\n|---|---:|---|\n")
+		shared := map[string]bool{}
+		if r.SampleShare != nil {
+			for _, p := range r.SampleShare.DocFiles {
+				shared[p] = true
+			}
+		}
+		if len(shared) > 0 {
+			w("Documents marked yes in the last column are copied into the zip, in the sample folder, under the same path.\n\n| Document | Lines | Summary | In zip |\n|---|---:|---|---|\n")
+		} else {
+			w("| Document | Lines | Summary |\n|---|---:|---|\n")
+		}
 		for i, d := range r.Docs {
 			if i == 100 {
 				w("\n%d more documents not listed.\n", len(r.Docs)-100)
 				break
 			}
-			w("| %s | %s | %s |\n", cell(d.Path), num(d.Lines), cell(d.Summary))
+			if len(shared) > 0 {
+				w("| %s | %s | %s | %s |\n", cell(d.Path), num(d.Lines), cell(d.Summary), map[bool]string{true: "yes", false: "no"}[shared[d.Path]])
+			} else {
+				w("| %s | %s | %s |\n", cell(d.Path), num(d.Lines), cell(d.Summary))
+			}
 		}
 		w("\n")
 	}
