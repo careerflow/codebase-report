@@ -251,6 +251,9 @@ func zipFolder(dir, dest string, repoDirs []string) error {
 			return err
 		}
 		rel, _ := filepath.Rel(dir, p)
+		if d.Name() == sampleCandidatesTxt && !strings.Contains("/"+filepath.ToSlash(rel), "/"+sampleDirName+"/") {
+			return nil // the agent's working list never goes in the zip
+		}
 		data, err := readFileRetry(p)
 		if err != nil {
 			return err

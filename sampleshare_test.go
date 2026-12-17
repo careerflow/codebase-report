@@ -101,6 +101,7 @@ func TestSampleSharesOnlySafeFilesAndKeepsTree(t *testing.T) {
 		t.Errorf("statuses: %v", status)
 	}
 	// the zip keeps the empty folder as an entry
+	os.WriteFile(filepath.Join(out, sampleCandidatesTxt), []byte("a.go | Go | 1 | 1\n"), 0o644)
 	zp := filepath.Join(t.TempDir(), "z.zip")
 	if err := zipFolder(out, zp, nil); err != nil {
 		t.Fatal(err)
@@ -110,6 +111,9 @@ func TestSampleSharesOnlySafeFilesAndKeepsTree(t *testing.T) {
 	names := map[string]bool{}
 	for _, f := range zr.File {
 		names[f.Name] = true
+	}
+	if names[sampleCandidatesTxt] {
+		t.Error("the candidate list is a working file and must not be in the zip")
 	}
 	if !names["sample/docs/empty/"] || !names["sample/src/app/main.go"] {
 		t.Errorf("zip entries: %v", names)
