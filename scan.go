@@ -165,6 +165,8 @@ type Scanner struct {
 	// sink, when set, makes Walk a quick pass for the leak check: it applies the same file
 	// rules but only hands each code, document and markup file to sink (no detection).
 	sink func(data []byte)
+	// Dirs lists every folder the walk entered (relative paths), empty ones included.
+	Dirs []string
 }
 
 func NewScanner(root string, maxSize int64) *Scanner {
@@ -189,6 +191,7 @@ func (s *Scanner) Walk() error {
 				return filepath.SkipDir
 			}
 			s.Totals.Folders++
+			s.Dirs = append(s.Dirs, rel)
 			return nil
 		}
 		if !d.Type().IsRegular() || s.ignored(rel, false) {

@@ -48,6 +48,12 @@ type InventoryRow struct {
 	Industry     string `json:"origin_industry"`
 	Region       string `json:"origin_region"`
 	RightsBasis  string `json:"rights_basis"`
+	Visibility   string `json:"github_visibility"`
+	ForkOf       string `json:"fork_of"`
+	Archived     string `json:"archived"`
+	Licence      string `json:"github_licence"`
+	AIShare      string `json:"ai_assisted_commits_pct"`
+	AITools      string `json:"ai_tools_seen"`
 }
 
 var inventoryHeaders = []string{"Codebase name", "Description", "Scope", "Repositories", "Domain tags", "Other domain", "Exclusivity",
@@ -55,14 +61,16 @@ var inventoryHeaders = []string{"Codebase name", "Description", "Scope", "Reposi
 	"Reviewed PRs", "Contributors", "Source files", "Test files", "Primary languages", "Test coverage (%)", "CI on PRs",
 	"Private data", "Source tokens", "Git history tokens", "Git history completeness", "Tech stack", "Notes",
 	"Tokens by language", "Tokenizer", "Share in bought languages (%)", "Indicative payout (USD)",
-	"Origin: company type", "Origin: industry", "Origin: region", "Rights basis"}
+	"Origin: company type", "Origin: industry", "Origin: region", "Rights basis",
+	"GitHub visibility", "Fork of (public project)", "Archived", "GitHub licence", "AI-assisted commits (%)", "AI tools seen in history"}
 
 func (i InventoryRow) values() []string {
 	return []string{i.Title, i.Description, i.Scope, i.RepoCount, i.DomainTags, i.OtherDomain, i.Exclusivity, i.PriceUSD,
 		i.HistoryStart, i.HistoryEnd, i.LinesOfCode, i.LoCBasis, i.Commits, i.PullRequests, i.MergedPRs, i.ReviewedPRs,
 		i.Contributors, i.SourceFiles, i.TestFiles, i.Languages, i.Coverage, i.CIOnPRs, i.PrivateData, i.SourceTokens,
 		i.HistTokens, i.HistComplete, i.TechStack, i.Notes, i.TokensByLang, i.Tokenizer, i.BoughtShare, i.PayoutUSD,
-		i.CompanyType, i.Industry, i.Region, i.RightsBasis}
+		i.CompanyType, i.Industry, i.Region, i.RightsBasis,
+		i.Visibility, i.ForkOf, i.Archived, i.Licence, i.AIShare, i.AITools}
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
@@ -117,6 +125,24 @@ func BuildInventory(r *Report, in Inputs) InventoryRow {
 	if g := r.Git; g != nil {
 		row.HistoryStart, row.HistoryEnd = g.FirstCommit, g.LastCommit
 		row.Commits, row.Contributors = itoa(g.Commits), itoa(g.Contributors)
+	}
+	if m := r.Origin; m != nil {
+		row.Visibility, row.ForkOf, row.Licence = m.Visibility, m.ForkOf, m.License
+		if m.Fork && m.ForkOf == "" {
+			row.ForkOf = "fork of a non-public repository"
+		}
+		row.Archived = "no"
+		if m.Archived {
+			row.Archived = "yes"
+		}
+	}
+	if g := r.Git; g != nil && g.Commits > 0 {
+		row.AIShare = trimFloat(g.agentShare())
+		var tools []string
+		for _, t := range g.AgentTools {
+			tools = append(tools, t.Name+" ("+itoa(t.Count)+")")
+		}
+		row.AITools = strings.Join(tools, "; ")
 	}
 	if a != nil {
 		row.SourceTokens = itoa(a.SourceTokens)

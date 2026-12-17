@@ -107,6 +107,13 @@ func runMany(o options, repos []string) ([]RepoResult, error) {
 			results = append(results, rr)
 			continue
 		}
+		if r.Inventory != nil && r.Inventory.SourceFiles == "0" {
+			// Nothing to sell: no source, markup or config files. Leave it out of the
+			// manifest and the zip instead of listing an empty row.
+			os.RemoveAll(ro.out)
+			logf("      SKIPPED: %s has no source files, so it is left out of the manifest and zip.", name)
+			continue
+		}
 		if q := r.Qualification; q != nil {
 			rr.Tokens, rr.SharePct, rr.Meets, rr.Payout = q.CountedTokens, q.SharePct, q.MeetsShareRule, q.IndicativeUSD
 		}
@@ -125,7 +132,11 @@ func runMany(o options, repos []string) ([]RepoResult, error) {
 	if err := writeManifest(o.out, results); err != nil {
 		return results, err
 	}
-	if err := zipFolder(o.out, filepath.Join(o.out, zipFileName(o.root))); err != nil {
+	var made []string
+	for _, rr := range results {
+		made = append(made, rr.Name)
+	}
+	if err := zipFolder(o.out, filepath.Join(o.out, zipFileName(o.root)), made); err != nil {
 		return results, err
 	}
 	return results, nil
@@ -214,10 +225,28 @@ func writeManifest(out string, rs []RepoResult) error {
 
 // zipFolder zips everything under dir except the zip itself and each repository's
 // own zip (its files are already there).
-func zipFolder(dir, dest string) error {
+// zipFolder zips a report folder. When repoDirs is given, only those top-level
+// folders go in, so an old report or any other folder that someone left inside
+// the output folder is never uploaded by mistake.
+func zipFolder(dir, dest string, repoDirs []string) error {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
+	keep := map[string]bool{}
+	for _, n := range repoDirs {
+		keep[n] = true
+	}
 	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() && repoDirs != nil && filepath.Dir(p) == filepath.Clean(dir) && !keep[d.Name()] {
+			return filepath.SkipDir
+		}
+		if err == nil && d.IsDir() {
+			if rel, _ := filepath.Rel(dir, p); rel != "." && strings.Contains("/"+filepath.ToSlash(rel)+"/", "/"+sampleDirName+"/") {
+				if _, err := zw.Create(filepath.ToSlash(rel) + "/"); err != nil { // keeps empty folders of the sample tree
+					return err
+				}
+			}
+			return nil
+		}
 		if err != nil || d.IsDir() || strings.HasSuffix(d.Name(), zipSuffix) || d.Name() == agentPromptFile || d.Name() == agentAnswerFile || d.Name() == runFile || d.Name() == stateFile || strings.HasSuffix(d.Name(), ".tmp") {
 			return err
 		}

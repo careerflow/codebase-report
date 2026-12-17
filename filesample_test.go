@@ -19,7 +19,7 @@ func TestFileSampleIsRepresentative(t *testing.T) {
 	gen.Generated = true
 	r.Files = append(r.Files, gen, f("vendor/x.py", "Python", kindCode, 9000))
 
-	s := BuildFileSample(r, "seed")
+	s := BuildFileSample(r, "seed", sampleShare, 0)
 	if s.Eligible != 181 {
 		t.Fatalf("eligible %d, want 181 (generated and vendored files are not counted)", s.Eligible)
 	}
@@ -41,7 +41,7 @@ func TestFileSampleIsRepresentative(t *testing.T) {
 	if s.TokenPct < 6 || s.TokenPct > 14 {
 		t.Fatalf("sample holds %.1f%% of the tokens, want near 10%%", s.TokenPct)
 	}
-	again := BuildFileSample(r, "seed")
+	again := BuildFileSample(r, "seed", sampleShare, 0)
 	if fmt.Sprint(again.Files) != fmt.Sprint(s.Files) {
 		t.Fatal("same input and seed gave a different sample")
 	}
@@ -49,7 +49,7 @@ func TestFileSampleIsRepresentative(t *testing.T) {
 	if !strings.HasPrefix(csv, "path,language") || strings.Count(csv, "\n") != s.Picked+1 {
 		t.Fatalf("bad csv: %q", csv[:80])
 	}
-	if BuildFileSample(&Report{}, "x") != nil {
+	if BuildFileSample(&Report{}, "x", sampleShare, 0) != nil {
 		t.Fatal("empty report should have no sample")
 	}
 }

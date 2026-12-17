@@ -30,6 +30,10 @@ type Inputs struct {
 	Industry    string `json:"industry,omitempty"`
 	Region      string `json:"region,omitempty"`
 	RightsBasis string `json:"rights_basis,omitempty"`
+	// ShareDocs: the seller agreed to show README text (cleaned, short) to their own coding agent.
+	ShareDocs bool `json:"share_readme_text,omitempty"`
+	// ShareSample: the seller agreed that about 10% of the counted files (their contents) go in the zip.
+	ShareSample bool `json:"share_sample_files,omitempty"`
 }
 
 type NamedCount struct {

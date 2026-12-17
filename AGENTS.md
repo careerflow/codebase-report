@@ -56,9 +56,9 @@ You drive it in the terminal. You do not use the browser page.
    and counts, no code. For each repository write the answer in the format it asks for into
    `codebase-report-out/ai-answer.txt`. Describe only what the names and counts support.
    Do not invent products or customers. Fill in every field a section asks for: a detailed
-   DESCRIPTION, SUBPROJECTS (name each child of a monorepo or linked repository and say what
+   DESCRIPTION, ORIGIN (public or private, fork or open source, from the origin line), BUILT WITH AI (from the AI coding assistance line), SUBPROJECTS (name each child of a monorepo or linked repository and say what
    it probably does, using your own answers for those repositories), AI USE, DOMAIN and
-   COMPONENTS. Read it and write the answers straight away. Do not
+   COMPONENTS. Write plain, confident statements: never "probably", "likely", "appears" or "may", and never cite the source ("per the README"). If README excerpts are given, use them but paraphrase; never copy sentences. If a section has a SAMPLE field, open only the files in the candidate list it names (this is the one time you may open the code folder), choose the number of files it asks for, and add `SAMPLE:` with one path per line. Never choose files with passwords, keys or tokens. Read it and write the answers straight away. Do not
    ask the person for permission first: the file holds only names and counts, and the
    person has already agreed to this by choosing the agent route.
 8. **Finish.** Run `codebase-report finish --out codebase-report-out`. It adds your text to the

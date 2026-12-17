@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const version = "0.7.10"
+const version = "0.7.11"
 
 // defaultUploadURL is the form where sellers upload the finished zip. The page links to
 // it. Override when building: go build -ldflags "-X main.defaultUploadURL=https://...".
@@ -265,6 +265,10 @@ func runReport(o options) (*Report, error) {
 
 	r := BuildReport(root, sc, deps, gitStats)
 	r.Linked = readSubmodules(root)
+	r.Folders = buildFolders(sc.Dirs, sc.Files)
+	if o.inputs.ShareDocs {
+		r.excerpts = buildExcerpts(root, sc.Files)
+	}
 	r.AgentFiles = agentSignals(root, sc.Files)
 	if o.github && o.agentPrompt && !isGitDir(root) {
 		r.ghStatus = "skipped: no .git folder"
@@ -293,6 +297,12 @@ func runReport(o options) (*Report, error) {
 		} else {
 			r.PRs = prs
 			r.ghStatus = "ok"
+			if m, err := ReadRepoMeta(context.Background(), repo, githubToken(o.githubToken)); err != nil {
+				logf("      WARNING: GitHub repository details were skipped: %v", err)
+				r.Notes = append(r.Notes, "GitHub repository details (public or private, fork) were skipped: "+err.Error()+".")
+			} else {
+				r.Origin = m
+			}
 		}
 	}
 	logf("      Working out token counts, activity and coverage")
@@ -301,8 +311,15 @@ func runReport(o options) (*Report, error) {
 	}
 	r.Analytics = BuildAnalytics(root, r)
 	r.Qualification = BuildQualification(r)
-	r.FileSample = BuildFileSample(r, o.salt+filepath.Base(root))
+	sampleLimit := 0
+	if o.inputs.ShareSample {
+		sampleLimit = sampleMaxFiles
+	}
+	r.FileSample = BuildFileSample(r, o.salt+filepath.Base(root), sampleShare, sampleLimit)
 	r.inputs = o.inputs
+	r.outDir = o.out
+	r.codeRoot = root
+	r.askSample = o.inputs.ShareSample && o.agentPrompt
 	r.Notes = append(r.Notes, depNotes...)
 	if gitNote != "" {
 		r.Notes = append(r.Notes, gitNote)
@@ -380,10 +397,24 @@ func runReport(o options) (*Report, error) {
 		}
 	}
 	logf("[5/5] Leak check and writing report")
+	if o.inputs.ShareSample && (o.agentAnswer != "" || !o.agentPrompt) {
+		if err := shareSample(root, o.out, r, o.salt+filepath.Base(root)); err != nil {
+			return nil, err
+		}
+		shareDocs(root, o.out, r)
+		if s := r.SampleShare; s != nil {
+			logf("      Sample: %d files copied, %d left out; %d documentation files copied", s.Files, s.LeftOut, len(s.DocFiles))
+		}
+	}
 	if err := WriteReport(r, sc.Leak, o.out); err != nil {
 		return nil, err
 	}
 	if o.agentPrompt && o.agentAnswer == "" {
+		if o.inputs.ShareSample {
+			if err := writeSampleCandidates(o.out, r, o.salt+filepath.Base(root)); err != nil {
+				logf("      Could not write the sample candidate list: %v", err)
+			}
+		}
 		r.agentPrompt = metadataPrompt(r)
 	}
 	if aiSent != "" {

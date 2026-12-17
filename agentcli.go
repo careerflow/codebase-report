@@ -42,6 +42,14 @@ company_type:
 industry: 
 region: 
 rights_basis: 
+# Optional. Say yes to let your coding agent read a short, cleaned excerpt of your READMEs
+# (no code, no web addresses, no emails) so the description is more accurate. Default: no.
+share_readme_text: no
+# Say yes to include about 10% of your files (their contents, capped at 300 files per
+# repository) in the zip, with the full folder structure, so a buyer can see a
+# representative sample. Files that may hold secrets and .env files are never included.
+# Your coding agent will open those sample files to choose them. Default: no.
+share_sample_files: yes
 `
 
 // readAbout loads about.txt into inputs and returns the names of fields still empty.
@@ -70,6 +78,14 @@ func readAbout(path string, in *Inputs) ([]string, error) {
 	set(&in.Industry, "industry")
 	set(&in.Region, "region")
 	set(&in.RightsBasis, "rights_basis")
+	switch strings.ToLower(vals["share_readme_text"]) {
+	case "yes", "y", "true":
+		in.ShareDocs = true
+	}
+	switch strings.ToLower(vals["share_sample_files"]) {
+	case "yes", "y", "true":
+		in.ShareSample = true
+	}
 	var missing []string
 	for _, f := range []struct{ name, v string }{{"company_type", in.CompanyType}, {"industry", in.Industry}, {"region", in.Region}, {"rights_basis", in.RightsBasis}} {
 		if strings.TrimSpace(f.v) == "" {
@@ -279,6 +295,7 @@ func runAgentScan(o options, only []string, aboutFile string) {
 func runFinish(args []string) {
 	fs := flag.NewFlagSet("finish", flag.ExitOnError)
 	out := fs.String("out", "codebase-report-out", "")
+	checkOnly := fs.Bool("check-only", false, "only list the warnings about the answers (copied README text, wrong figures, hedging); writes nothing and skips the slow leak check")
 	fs.Parse(args)
 	dir, _ := filepath.Abs(*out)
 	data, err := os.ReadFile(filepath.Join(dir, runFile))
@@ -304,6 +321,10 @@ func runFinish(args []string) {
 	if len(missing) > 0 {
 		die(2, "error: no usable answer for: %s.\nEach answer must start with its header line (%s name) and then have DESCRIPTION:, DOMAIN: and COMPONENTS: lines, exactly as %s asks. Fix %s and run this again.",
 			strings.Join(missing, ", "), repoMarker, agentPromptFile, ansPath)
+	}
+	if *checkOnly {
+		checkAnswersOnly(dir, rc, answers)
+		return
 	}
 	// A repository with a saved scan needs no GitHub call; one without is scanned again.
 	var scanAgain []string

@@ -48,6 +48,10 @@ type Report struct {
 	Files         []*FileInfo    `json:"files"`
 	Linked        []LinkedRepo   `json:"linked_repositories,omitempty"`
 	AgentFiles    []string       `json:"ai_coding_agent_files,omitempty"`
+	Origin        *RepoMeta      `json:"github_repository,omitempty"`
+	Folders       []FolderInfo   `json:"folders,omitempty"`
+	SampleShare   *SampleShare   `json:"sample_files_shared,omitempty"`
+	excerpts      []DocExcerpt
 	AI            *AIUsage       `json:"ai,omitempty"`
 	LeakCheck     string         `json:"leak_check"`
 	Notes         []string       `json:"notes,omitempty"`
@@ -55,6 +59,10 @@ type Report struct {
 	inputs Inputs // seller-typed facts for the inventory row
 
 	agentPrompt string // names-and-counts text a coding agent can answer (agent mode)
+	outDir      string   // this repository's report folder
+	samplePicks []string // files the agent chose for the shared sample
+	askSample   bool     // the agent prompt asks for a SAMPLE choice
+	codeRoot    string   // the code folder (never written to the report)
 	ghStatus    string // agent mode: ok, skipped: ... or FAILED: ...
 }
 
@@ -112,6 +120,9 @@ func WriteReport(r *Report, leak leakChecker, outDir string) error {
 	var n int
 	r.Overview, n = leak.Redact(r.Overview)
 	removed += n
+	if n > 0 {
+		logf("      CHECK: %s: %d passage(s) of the description matched source lines and were cut out; reword that part so the description reads whole", r.Repository, n)
+	}
 	if r.Git != nil {
 		for i := range r.Git.CommitList {
 			var k int
@@ -276,8 +287,12 @@ func renderMarkdown(r *Report) string {
 	w := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
 
 	w("# Codebase report: %s\n\n", r.Repository)
-	w("Generated %s by codebase-report v%s. This report holds counts, lists and summaries only, never source code. "+
-		"Review it, remove anything you don't want to share, then send it.\n\n", r.GeneratedAt[:10], r.Version)
+	holds := "This report holds counts, lists and summaries only, never source code."
+	if r.SampleShare != nil && r.SampleShare.Files+len(r.SampleShare.DocFiles) > 0 {
+		holds = "This report holds counts, lists and summaries only, never source code. The seller also chose to share a sample of files and the documentation; they sit in the sample folder of the zip and nowhere in this report."
+	}
+	w("Generated %s by codebase-report v%s. %s "+
+		"Review it, remove anything you don't want to share, then send it.\n\n", r.GeneratedAt[:10], r.Version, holds)
 
 	w("## Key facts\n\n| | |\n|---|---|\n")
 	w("| Files | %s |\n| Lines of code | %s |\n", num(r.Totals.Files), num(r.Totals.Code))
@@ -359,8 +374,22 @@ func renderMarkdown(r *Report) string {
 		}
 		w("\n")
 	}
+	if l := r.Origin.originLine(); l != "" {
+		w("**Origin.** %s.\n\n", cell(l))
+	}
+	if g := r.Git; g != nil && g.agentLine() != "" {
+		w("**AI coding assistance in the history.** %s. Only commit-message trailers are counted, never the message text.", cell(g.agentLine()))
+		if g.AutomationCommits > 0 {
+			w(" A further %d commits came from automation accounts (dependency and release bots), which are not counted as AI.", g.AutomationCommits)
+		}
+		w("\n\n")
+	}
 	if len(r.AgentFiles) > 0 {
 		w("**AI coding-agent files present** (names only, not read): %s.\n\n", cell(strings.Join(r.AgentFiles, ", ")))
+	}
+
+	if len(r.Folders) > 0 {
+		renderFolders(w, r)
 	}
 
 	// 3. Docs
@@ -659,8 +688,8 @@ func renderMarkdown(r *Report) string {
 	}
 	if fs := r.FileSample; fs != nil {
 		w("### Representative file sample (about 10%%)\n\nA mini version of the codebase: %d of %s counted files (%.1f%%), holding %.1f%% of the counted tokens. "+
-			"It lists paths and counts only, never file contents; the buyer can ask for these files. %s Full list: file-sample.csv.\n\n",
-			fs.Picked, num(fs.Eligible), fs.FilePct, fs.TokenPct, fs.Method)
+			"%s %s Full list: file-sample.csv.\n\n",
+			fs.Picked, num(fs.Eligible), fs.FilePct, fs.TokenPct, sampleSentence(r), fs.Method)
 		w("| Language | Counted files | In sample | Share of files | Share of sample |\n|---|---:|---:|---:|---:|\n")
 		for i, l := range fs.ByLanguage {
 			if i == 12 {
@@ -729,7 +758,11 @@ func renderMarkdown(r *Report) string {
 	w("## About this report\n\n")
 	w("- Leak check: %s\n", r.LeakCheck)
 	if r.AI != nil && r.AI.Requests == 0 && r.AI.Provider == "the seller's coding agent" {
-		w("- AI: description written by the seller's own coding agent from names and counts only. No other AI request was made.\n")
+		if r.SampleShare != nil {
+			w("- AI: description written by the seller's own coding agent from names and counts; the agent also opened the candidate files to choose the sample. No other AI request was made.\n")
+		} else {
+			w("- AI: description written by the seller's own coding agent from names and counts only. No other AI request was made.\n")
+		}
 	} else if r.AI != nil {
 		w("- AI: %s, model %s. %d files and %d docs were sent; %d requests, %d from cache, %d failed; %s input and %s output tokens.\n",
 			r.AI.Provider, r.AI.Model, r.AI.FilesSent, r.AI.DocsSent, r.AI.Requests, r.AI.CachedResults, r.AI.Failed,

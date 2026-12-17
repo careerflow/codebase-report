@@ -496,7 +496,7 @@ func TestManyRepos(t *testing.T) {
 		t.Fatalf("expected about 10%% of tokens in the sample, got %d repos", samples)
 	}
 	b, _ := os.ReadFile(filepath.Join(out, "manifest.csv"))
-	if got := strings.Count(string(b), "\n"); got != 14 {
+	if got := strings.Count(string(b), "\n"); got != 13 { // header + 12 repositories: the text-only "notes" repository has no source and is left out
 		t.Fatalf("manifest has %d lines: %s", got, b)
 	}
 	for _, f := range []string{"acme-shop-codebase-report.zip", filepath.Join("py03", "report.md")} {

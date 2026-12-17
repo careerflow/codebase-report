@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sort"
@@ -21,10 +22,12 @@ type scanState struct {
 	Root     string  `json:"root"`
 	GhStatus string  `json:"github_status"`
 	Report   *Report `json:"report"`
+	// Excerpts is README text the seller agreed to show their agent. Working file only.
+	Excerpts []DocExcerpt `json:"excerpts,omitempty"`
 }
 
 func saveScanState(dir, root string, r *Report) error {
-	js, err := json.Marshal(scanState{Version: version, Root: root, GhStatus: r.ghStatus, Report: r})
+	js, err := json.Marshal(scanState{Version: version, Root: root, GhStatus: r.ghStatus, Report: r, Excerpts: r.excerpts})
 	if err != nil {
 		return err
 	}
@@ -155,6 +158,10 @@ func finishFromState(o options, root string, st *scanState) (*Report, error) {
 	r.GeneratedAt = time.Now().UTC().Format(time.RFC3339)
 	r.inputs = o.inputs
 	r.ghStatus = st.GhStatus
+	r.excerpts = st.Excerpts
+	r.outDir = o.out
+	r.codeRoot = root
+	r.askSample = o.inputs.ShareSample
 	logf("[1/3] Using the saved scan of %s (no need to read the code folder again)", root)
 
 	var aiSent string
@@ -173,6 +180,15 @@ func finishFromState(o options, root string, st *scanState) (*Report, error) {
 	if err != nil {
 		return nil, err
 	}
+	if o.inputs.ShareSample {
+		if err := shareSample(root, o.out, r, o.salt+filepath.Base(root)); err != nil {
+			return nil, err
+		}
+		shareDocs(root, o.out, r)
+		if s := r.SampleShare; s != nil {
+			logf("      Sample: %d files copied, %d left out; %d documentation files copied", s.Files, s.LeftOut, len(s.DocFiles))
+		}
+	}
 	if err := WriteReport(r, hitLeak{hits}, o.out); err != nil {
 		return nil, err
 	}
@@ -184,4 +200,50 @@ func finishFromState(o options, root string, st *scanState) (*Report, error) {
 	}
 	logf("Done in %s. Review %s before sharing it.", time.Since(start).Round(time.Second), filepath.Join(o.out, "report.md"))
 	return r, nil
+}
+
+// checkAnswersOnly lists the warnings for every answer in seconds. It reads only the
+// saved scans, writes nothing, and skips the leak check, so a description that matches a
+// source line is still found only by the full `finish`.
+func checkAnswersOnly(dir string, rc runConfig, answers map[string]string) {
+	dirs := []string{dir}
+	repos := []string{rc.Path}
+	names := rc.Names
+	if rc.Multi {
+		dirs, repos, names = nil, rc.Repos, repoOutNames(rc.Repos)
+		for _, n := range names {
+			dirs = append(dirs, filepath.Join(dir, n))
+		}
+	}
+	bad, skipped := 0, 0
+	for i, d := range dirs {
+		st := loadScanState(d, repos[i])
+		if st == nil || i >= len(names) {
+			skipped++
+			continue
+		}
+		r := st.Report
+		r.excerpts = st.Excerpts
+		text := answers[names[i]]
+		if !applyMetadataAnswer(r, text) {
+			fmt.Printf("CHECK: %s: the answer could not be read\n", names[i])
+			bad++
+			continue
+		}
+		ws := append(append(descriptionFigureWarnings(r, text), excerptCopyWarnings(r, text)...), hedgeWarnings(r, text)...)
+		for _, w := range ws {
+			fmt.Println("CHECK:", w)
+		}
+		if len(ws) > 0 {
+			bad++
+		}
+	}
+	fmt.Printf("\nChecked %d answers: %d need a rewrite", len(dirs)-skipped, bad)
+	if skipped > 0 {
+		fmt.Printf(" (%d had no saved scan and were skipped)", skipped)
+	}
+	fmt.Println(". The leak check runs only in the full `finish`.")
+	if bad > 0 {
+		exitFunc(1)
+	}
 }

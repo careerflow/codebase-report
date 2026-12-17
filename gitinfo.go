@@ -41,6 +41,11 @@ type GitStats struct {
 	BranchList          []BranchInfo `json:"branch_list,omitempty"`
 	BranchListTruncated bool         `json:"branch_list_truncated,omitempty"`
 	TagList             []TagInfo    `json:"tag_list,omitempty"`
+
+	// Evidence of AI coding assistance, from commit-message trailers only.
+	AgentCommits      int          `json:"ai_assisted_commits"`
+	AgentTools        []NamedCount `json:"ai_tools_seen,omitempty"`
+	AutomationCommits int          `json:"automation_bot_commits"`
 }
 
 // ReadGit uses the git command on this machine. Emails never leave this function.
@@ -104,6 +109,7 @@ func ReadGit(root, salt string, includeNames, withMessages bool) (*GitStats, str
 	gs.LastCommit = time.Unix(last, 0).UTC().Format("2006-01-02")
 	gs.Contributors = len(people)
 	gs.ActiveLast90Days = len(active)
+	readAgentEvidence(git, gs)
 
 	var list []Contributor
 	for email, p := range people {

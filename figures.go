@@ -85,7 +85,44 @@ func abs(x float64) float64 {
 // warnDescriptionFigures logs one line per mismatch. It never stops the run: the
 // person (or their agent) can fix ai-answer.txt and run finish again.
 func warnDescriptionFigures(r *Report, text string) {
-	for _, w := range descriptionFigureWarnings(r, text) {
+	for _, w := range append(append(descriptionFigureWarnings(r, text), excerptCopyWarnings(r, text)...), hedgeWarnings(r, text)...) {
 		logf("      CHECK: %s", w)
 	}
+}
+
+// excerptCopyWarnings reports a description that repeats a run of README words. The
+// agent was told to paraphrase, so a long exact repeat is copied text.
+func excerptCopyWarnings(r *Report, text string) []string {
+	if len(r.excerpts) == 0 {
+		return nil
+	}
+	norm := func(s string) []string {
+		return strings.Fields(strings.ToLower(regexp.MustCompile(`[^a-z0-9 ]+`).ReplaceAllString(s, " ")))
+	}
+	const run = 10
+	grams := map[string]string{}
+	for _, e := range r.excerpts {
+		w := norm(e.Text)
+		for i := 0; i+run <= len(w); i++ {
+			grams[strings.Join(w[i:i+run], " ")] = e.Path
+		}
+	}
+	d := norm(text)
+	for i := 0; i+run <= len(d); i++ {
+		if p, ok := grams[strings.Join(d[i:i+run], " ")]; ok {
+			return []string{fmt.Sprintf("%s repeats ten or more words in a row from %s; rewrite that part in your own words", r.Repository, p)}
+		}
+	}
+	return nil
+}
+
+var hedgeWords = regexp.MustCompile(`(?i)\b(probably|likely|presumably|possibly|appears to|seems to|per the readme|the readme (says|describes|states|mentions|explains|shows)|according to the (readme|documentation|docs))\b`)
+
+// hedgeWarnings reports hedging or source-citing words in a description. The report is
+// read by buyers, so it must state facts plainly.
+func hedgeWarnings(r *Report, text string) []string {
+	if m := hedgeWords.FindString(text); m != "" {
+		return []string{fmt.Sprintf("%s uses \"%s\"; state it plainly without hedging or citing the README", r.Repository, m)}
+	}
+	return nil
 }

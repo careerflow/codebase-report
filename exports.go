@@ -73,6 +73,9 @@ func writeExports(dir, zipFile string) error {
 		}
 		w.Write(data)
 	}
+	if err := addSampleToZip(zw, dir); err != nil {
+		return err
+	}
 	if err := zw.Close(); err != nil {
 		return err
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"archive/zip"
 	"encoding/json"
 	"io/fs"
 	"os"
@@ -21,6 +22,7 @@ func makeParent(t *testing.T) string {
 	gitRepo(t, parent, "lib", "")
 	os.WriteFile(filepath.Join(app, "service.py"), []byte("def total(cart):\n    value = compute_checkout_total(cart, tax_rate)\n    return value\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "CLAUDE.md"), []byte("# notes for the coding agent\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "README.md"), []byte("# Checkout service\n\nHandles carts and payments for the shop. See https://internal.example.com/wiki or mail ops@example.com.\n\n```\ncode block text\n```\n\nPASSWORD=hunter2hunter2\n"), 0o644)
 	os.MkdirAll(filepath.Join(app, ".claude"), 0o755)
 	os.WriteFile(filepath.Join(app, ".claude", "settings.json"), []byte("{}"), 0o644)
 	os.WriteFile(filepath.Join(app, ".gitmodules"), []byte("[submodule \"apps/child-app\"]\n\tpath = apps/child-app\n\turl = "+secretLookingURL+"\n"), 0o644)
@@ -71,6 +73,8 @@ func TestFastFinishMatchesFullFinish(t *testing.T) {
 	parent := makeParent(t)
 	about := filepath.Join(t.TempDir(), "about.txt")
 	fillAbout(t, about)
+	ab, _ := os.ReadFile(about)
+	os.WriteFile(about, append(ab, []byte("share_readme_text: yes\n")...), 0o644)
 	outA := filepath.Join(t.TempDir(), "A")
 	if c := exits(func() { runAgentScan(agentOpts(parent, outA), nil, about) }); c != 0 {
 		t.Fatalf("scan exited %d", c)
@@ -106,6 +110,13 @@ func TestFastFinishMatchesFullFinish(t *testing.T) {
 	var logs []string
 	logHook = func(s string) { logs = append(logs, s) }
 	defer func() { logHook = nil }()
+	// The sample answer says "probably", so the check-only pass must report it (exit 1).
+	if c := exits(func() { runFinish([]string{"--out", outA, "--check-only"}) }); c != 1 {
+		t.Fatalf("check-only finish exited %d, want 1 for a hedged answer", c)
+	}
+	if _, err := os.Stat(filepath.Join(outA, "app", "what-was-sent-to-ai.txt")); err == nil {
+		t.Fatal("check-only wrote report files")
+	}
 	if c := exits(func() { runFinish([]string{"--out", outA}) }); c != 0 {
 		t.Fatalf("fast finish exited %d", c)
 	}
@@ -166,6 +177,16 @@ func TestFastFinishMatchesFullFinish(t *testing.T) {
 		t.Errorf("a working file is in the zip: %s", z)
 	}
 	prompt, _ := os.ReadFile(filepath.Join(outA, agentPromptFile))
+	for _, want := range []string{"Handles carts and payments for the shop", "README and documentation excerpts"} {
+		if !strings.Contains(string(prompt), want) {
+			t.Errorf("the brief should carry the README text; missing %q", want)
+		}
+	}
+	for _, bad := range []string{"internal.example.com", "ops@example.com", "code block text", "hunter2"} {
+		if strings.Contains(string(prompt), bad) {
+			t.Errorf("the brief holds %q from the README; it should have been cleaned out", bad)
+		}
+	}
 	if !strings.Contains(string(prompt), "child-app") || !strings.Contains(string(prompt), "not checked out") || strings.Contains(string(prompt), "TOPSECRETVALUE") {
 		t.Errorf("the brief should name the linked repository and never its address")
 	}
@@ -216,5 +237,50 @@ func TestDescriptionFigureCheck(t *testing.T) {
 	}
 	if lines, files := sourceFigures(r); lines != 9825 || files != 2 {
 		t.Fatalf("sourceFigures = %d, %d", lines, files)
+	}
+}
+
+func TestRepoWithNoSourceIsLeftOut(t *testing.T) {
+	for _, k := range []string{"OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GITHUB_TOKEN", "GH_TOKEN"} {
+		t.Setenv(k, "")
+	}
+	ghCommand = "no-such-gh-program"
+	defer func() { ghCommand = "gh" }()
+	parent := t.TempDir()
+	gitRepo(t, parent, "real", "")
+	hollow := gitRepo(t, parent, "hollow", "")
+	os.Remove(filepath.Join(hollow, "a.py")) // leave only a note, no source
+	os.WriteFile(filepath.Join(hollow, "notes.txt"), []byte("just a note\n"), 0o644)
+	about := filepath.Join(t.TempDir(), "about.txt")
+	fillAbout(t, about)
+	out := filepath.Join(t.TempDir(), "out")
+	os.MkdirAll(filepath.Join(out, "old-report"), 0o755) // a stray folder someone left in the output folder
+	os.WriteFile(filepath.Join(out, "old-report", "old.md"), []byte("old"), 0o644)
+	if c := exits(func() { runAgentScan(agentOpts(parent, out), nil, about) }); c != 0 {
+		t.Fatalf("scan exited %d", c)
+	}
+	zips, _ := filepath.Glob(filepath.Join(out, "*"+zipSuffix))
+	if len(zips) != 1 {
+		t.Fatalf("want one zip, got %v", zips)
+	}
+	zr, err := zip.OpenReader(zips[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer zr.Close()
+	for _, f := range zr.File {
+		if strings.HasPrefix(f.Name, "old-report/") || strings.HasPrefix(f.Name, "hollow/") {
+			t.Fatalf("the zip holds %s", f.Name)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(out, "hollow")); err == nil {
+		t.Fatal("the repo with no source still has a report folder")
+	}
+	if _, err := os.Stat(filepath.Join(out, "real", "report.md")); err != nil {
+		t.Fatalf("the normal repo is missing: %v", err)
+	}
+	m, _ := os.ReadFile(filepath.Join(out, "manifest.csv"))
+	if strings.Contains(string(m), "hollow") || !strings.Contains(string(m), "real") {
+		t.Fatalf("manifest should list only the normal repo:\n%s", m)
 	}
 }
